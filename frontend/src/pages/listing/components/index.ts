@@ -1,0 +1,9 @@
+// Export all form components for easy importing
+export { default as BasicInfoForm } from './BasicInfoForm';
+export { default as ContactAddressForm } from './ContactAddressForm';
+export { default as AdmissionForm } from './AdmissionForm';
+export { default as FacilitiesForm } from './FacilitiesForm';
+export { default as AcademicsForm } from './AcademicsForm';
+export { default as MediaGalleryForm } from './MediaGalleryForm';
+export { default as HostelForm } from './HostelForm';
+export { default as ProgramsForm } from './ProgramsForm';
