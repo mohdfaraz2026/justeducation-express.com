@@ -66,17 +66,14 @@ const Header = () => {
                         >
                             Listing
                         </NavLink>
-                        <NavLink
-                            to="/admin/login"
-                            className={({ isActive }) =>
-                                `text-sm font-semibold transition-all duration-300 ${isActive
-                                    ? 'text-orange-400'
-                                    : 'text-white hover:text-orange-400'
-                                }`
-                            }
+                        <a
+                            href="http://localhost:5174/admin/login"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm font-semibold text-white hover:text-orange-400 transition-all duration-300"
                         >
-                            Admin
-                        </NavLink>
+                            Admin ↗
+                        </a>
                     </div>
 
                     {/* CTA Button - Desktop */}
@@ -164,18 +161,15 @@ const Header = () => {
                             >
                                 Listing
                             </NavLink>
-                            <NavLink
-                                to="/admin/login"
+                            <a
+                                href="http://localhost:5174/admin/login"
+                                target="_blank"
+                                rel="noopener noreferrer"
                                 onClick={toggleMobileMenu}
-                                className={({ isActive }) =>
-                                    `text-sm font-semibold py-2 px-4 rounded-lg transition-all duration-300 ${isActive
-                                        ? 'bg-orange-500 text-white'
-                                        : 'text-white hover:bg-[#0F4D73]'
-                                    }`
-                                }
+                                className="text-sm font-semibold py-2 px-4 rounded-lg text-white hover:bg-[#0F4D73] transition-all duration-300"
                             >
-                                Admin
-                            </NavLink>
+                                Admin ↗
+                            </a>
                             <button className="w-full py-2.5 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-bold rounded-lg shadow-md text-sm">
                                 Explore Colleges
                             </button>

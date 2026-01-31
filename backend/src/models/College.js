@@ -21,13 +21,15 @@ const collegeSchema = new mongoose.Schema({
             type: String,
             required: true,
             trim: true
+        },
+        address: {
+            type: String,
+            trim: true
+        },
+        mapLink: {
+            type: String,
+            trim: true
         }
-    },
-    latitude: {
-        type: String
-    },
-    longitude: {
-        type: String
     },
     established: {
         type: String
@@ -108,9 +110,18 @@ const collegeSchema = new mongoose.Schema({
     programs: [{
         name: String,
         duration: String,
-        fees: String,
+        seats: Number,
+        exams: [String],
+        medianSalary: String,
+        fees: {
+            min: Number,
+            max: Number
+        },
         eligibility: String,
-        seats: String
+        rating: Number,
+        category: String,
+        categoryName: String,
+        categoryDisplayName: String
     }],
 
     // Fees

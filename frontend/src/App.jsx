@@ -14,13 +14,6 @@ import FilterPage from './pages/filter/FilterPage';
 // Import college detail page
 import CollegeDetails from './pages/universityViewPage/CollegeDetails';
 
-// Import admin pages
-import AdminLogin from './pages/admin/AdminLogin';
-import AdminDashboard from './pages/admin/AdminDashboard';
-import StreamManagement from './pages/admin/StreamManagement';
-import ViewColleges from './pages/admin/ViewColleges';
-import EditCollege from './pages/admin/EditCollege';
-
 function App() {
   return (
     <Routes>
@@ -41,13 +34,6 @@ function App() {
         {/* Filter Routes */}
         <Route path="filter" element={<FilterPage />} />
         <Route path="filter/:streamId" element={<FilterPage />} />
-
-        {/* Admin Routes */}
-        <Route path="admin/login" element={<AdminLogin />} />
-        <Route path="admin/dashboard" element={<AdminDashboard />} />
-        <Route path="admin/streams" element={<StreamManagement />} />
-        <Route path="admin/colleges" element={<ViewColleges />} />
-        <Route path="admin/colleges/:id/edit" element={<EditCollege />} />
       </Route>
     </Routes>
   );

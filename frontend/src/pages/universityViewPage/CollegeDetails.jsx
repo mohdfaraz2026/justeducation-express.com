@@ -122,9 +122,8 @@ const CollegeDetails = () => {
     const coursesData = college?.programs?.map((program, index) => ({
         id: program._id || `course-${index}`,
         name: program.name || program.courseName || 'Course Name',
-        category: program.type || 'general',
-        categoryName: program.type?.toUpperCase() || 'GENERAL',
-        categoryDisplayName: program.typeDisplayName || '',
+        category: program.category || 'general',
+        categoryName: program.categoryName || program.category?.toUpperCase() || 'GENERAL',
         rating: program.rating || 4.5,
         duration: program.duration || '4 Years',
         seatsOffered: program.seats || 50,

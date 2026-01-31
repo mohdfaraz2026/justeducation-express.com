@@ -6,9 +6,10 @@ import {
     Image as ImageIcon, Info, Home
 } from 'lucide-react';
 import axios from 'axios';
-import WysiwygEditor from './components/WysiwygEditor';
-import CourseManager from './components/CourseManager';
-import HostelManager from './components/HostelManager';
+import WysiwygEditor from '../components/WysiwygEditor';
+import CourseManager from '../components/CourseManager';
+import HostelManager from '../components/HostelManager';
+import { states, getCitiesByState } from '../data/locations';
 
 const EditCollege = () => {
     const { id } = useParams();
@@ -19,6 +20,7 @@ const EditCollege = () => {
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
     const [hasChanges, setHasChanges] = useState(false);
+    const [streams, setStreams] = useState([]);
 
     const [formData, setFormData] = useState({
         // General
@@ -32,10 +34,10 @@ const EditCollege = () => {
         // Location
         location: {
             city: '',
-            state: ''
+            state: '',
+            address: '',
+            mapLink: ''
         },
-        latitude: '',
-        longitude: '',
 
         // Academics
         stream: '',
@@ -69,10 +71,25 @@ const EditCollege = () => {
         hostel: []
     });
 
-    // Fetch college data
+    // Fetch streams and college data
     useEffect(() => {
+        fetchStreams();
         fetchCollege();
     }, [id]);
+
+    const fetchStreams = async () => {
+        try {
+            const token = localStorage.getItem('adminToken');
+            const response = await axios.get('http://localhost:5000/api/admin/streams', {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            if (response.data.success) {
+                setStreams(response.data.data);
+            }
+        } catch (err) {
+            console.error('Failed to fetch streams:', err);
+        }
+    };
 
     const fetchCollege = async () => {
         try {
@@ -327,15 +344,20 @@ const EditCollege = () => {
                                 <label className="block text-sm font-semibold text-gray-700 mb-2">
                                     Stream <span className="text-red-500">*</span>
                                 </label>
-                                <input
-                                    type="text"
+                                <select
                                     name="stream"
                                     value={formData.stream}
                                     onChange={handleChange}
                                     required
-                                    placeholder="e.g., Engineering"
                                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#F57C00]"
-                                />
+                                >
+                                    <option value="">Select Stream</option>
+                                    {streams.map(stream => (
+                                        <option key={stream._id} value={stream.id}>
+                                            {stream.name}
+                                        </option>
+                                    ))}
+                                </select>
                             </div>
 
                             <div className="md:col-span-2">
@@ -359,58 +381,76 @@ const EditCollege = () => {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
                                 <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                    State <span className="text-red-500">*</span>
+                                </label>
+                                <select
+                                    name="location.state"
+                                    value={formData.location?.state || ''}
+                                    onChange={(e) => {
+                                        handleChange(e);
+                                        // Clear city when state changes
+                                        handleChange({ target: { name: 'location.city', value: '' } });
+                                    }}
+                                    required
+                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#F57C00]"
+                                >
+                                    <option value="">Select State</option>
+                                    {states.map(state => (
+                                        <option key={state} value={state}>{state}</option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-semibold text-gray-700 mb-2">
                                     City <span className="text-red-500">*</span>
                                 </label>
-                                <input
-                                    type="text"
+                                <select
                                     name="location.city"
                                     value={formData.location?.city || ''}
                                     onChange={handleChange}
                                     required
-                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#F57C00]"
-                                />
+                                    disabled={!formData.location?.state}
+                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#F57C00] disabled:bg-gray-100 disabled:cursor-not-allowed"
+                                >
+                                    <option value="">Select City</option>
+                                    {formData.location?.state && getCitiesByState(formData.location.state).map(city => (
+                                        <option key={city} value={city}>{city}</option>
+                                    ))}
+                                </select>
+                                {!formData.location?.state && (
+                                    <p className="text-xs text-gray-500 mt-1">Please select a state first</p>
+                                )}
                             </div>
 
-                            <div>
+                            <div className="md:col-span-2">
                                 <label className="block text-sm font-semibold text-gray-700 mb-2">
-                                    State <span className="text-red-500">*</span>
+                                    Full Address
                                 </label>
-                                <input
-                                    type="text"
-                                    name="location.state"
-                                    value={formData.location?.state || ''}
+                                <textarea
+                                    name="location.address"
+                                    value={formData.location?.address || ''}
                                     onChange={handleChange}
-                                    required
+                                    rows="2"
+                                    placeholder="e.g., NH-1, GT Road, Phagwara, Punjab - 144401"
                                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#F57C00]"
                                 />
+                                <p className="text-xs text-gray-500 mt-1">This address will be displayed on the college details page</p>
                             </div>
 
-                            <div>
+                            <div className="md:col-span-2">
                                 <label className="block text-sm font-semibold text-gray-700 mb-2">
-                                    Latitude
+                                    Google Maps Link
                                 </label>
                                 <input
-                                    type="text"
-                                    name="latitude"
-                                    value={formData.latitude || ''}
+                                    type="url"
+                                    name="location.mapLink"
+                                    value={formData.location?.mapLink || ''}
                                     onChange={handleChange}
-                                    placeholder="e.g., 28.6139"
+                                    placeholder="Paste Google Maps link here (e.g., https://maps.google.com/...)"
                                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#F57C00]"
                                 />
-                            </div>
-
-                            <div>
-                                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                                    Longitude
-                                </label>
-                                <input
-                                    type="text"
-                                    name="longitude"
-                                    value={formData.longitude || ''}
-                                    onChange={handleChange}
-                                    placeholder="e.g., 77.2090"
-                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#F57C00]"
-                                />
+                                <p className="text-xs text-gray-500 mt-1">Users can click "Get Direction" to open this location in Google Maps</p>
                             </div>
                         </div>
                     </div>

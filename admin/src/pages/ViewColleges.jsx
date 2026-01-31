@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Search, Filter, Loader2, AlertCircle } from 'lucide-react';
-import CollegeCard from './components/CollegeCard';
+import CollegeCard from '../components/CollegeCard';
 import axios from 'axios';
 
 const ViewColleges = () => {
