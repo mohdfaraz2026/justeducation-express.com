@@ -10,6 +10,7 @@ import MediaGalleryForm from './components/MediaGalleryForm';
 import HostelForm from './components/HostelForm';
 import ProgramsForm from './components/ProgramsForm';
 import { CollegeFormData } from './types';
+import { collegesAPI } from '../../services/api';
 
 const AddCollege: React.FC = () => {
     const navigate = useNavigate();
@@ -26,6 +27,7 @@ const AddCollege: React.FC = () => {
             established: '',
             students: '',
             rating: '',
+            stream: '',
             type: '',
             description: '',
             image: '',
@@ -147,6 +149,34 @@ const AddCollege: React.FC = () => {
         setIsSubmitting(true);
 
         try {
+            if (!formData.basicInfo.stream?.trim()) {
+                alert('Please select a stream.');
+                setIsSubmitting(false);
+                return;
+            }
+
+            const ownershipRaw = formData.basicInfo.type?.trim();
+            if (!ownershipRaw) {
+                alert('Please select ownership (Private / Government / Semi-Government).');
+                setIsSubmitting(false);
+                return;
+            }
+
+            const locationParts = (formData.basicInfo.location || '').split(',');
+            const city = locationParts[0]?.trim() || '';
+            const state = locationParts[1]?.trim() || '';
+            if (!city || !state) {
+                alert('Please enter location in format: City, State');
+                setIsSubmitting(false);
+                return;
+            }
+
+            const normalizedOwnership = ownershipRaw.toLowerCase().includes('semi')
+                ? 'Semi-Government'
+                : ownershipRaw.toLowerCase().includes('gov')
+                    ? 'Government'
+                    : 'Private';
+
             // Validate coordinates if provided
             if (formData.basicInfo.latitude && formData.basicInfo.longitude) {
                 const lat = parseFloat(formData.basicInfo.latitude);
@@ -171,18 +201,115 @@ const AddCollege: React.FC = () => {
                 }
             }
 
-            // Here you would typically send the data to your backend API
-            console.log('College data to be submitted:', formData);
+            // Transform form data to match College model
+            const transformedData = {
+                // Basic Information
+                name: formData.basicInfo.name,
+                shortName: formData.basicInfo.shortName,
+                location: {
+                    city,
+                    state
+                },
+                latitude: formData.basicInfo.latitude,
+                longitude: formData.basicInfo.longitude,
+                established: formData.basicInfo.established,
+                students: formData.basicInfo.students,
+                stream: formData.basicInfo.stream, // Use selected stream
+                ownership: normalizedOwnership,
+                rating: parseFloat(formData.basicInfo.rating) || 0,
+                description: formData.basicInfo.description,
+                logo: formData.basicInfo.image,
+                heroBackground: formData.basicInfo.heroBackground,
 
-            // Simulate API call
-            await new Promise(resolve => setTimeout(resolve, 2000));
+                // Contact Information
+                contact: formData.contact,
+
+                // Address Details
+                address: formData.address,
+
+                // Admission Details
+                admissionProcess: formData.admissionProcess.filter(item => item.trim() !== ''),
+                eligibility: formData.eligibility.filter(item => item.trim() !== ''),
+
+                // Facilities
+                facilities: formData.facilities.filter(item => item.trim() !== ''),
+
+                // Programs and Courses
+                programs: formData.programs,
+                specializations: formData.programs.map(p => p.name).filter(Boolean),
+                coursesOffered: formData.programs.length,
+                examsAccepted: [], // Can be added to form if needed
+
+                // Fees (calculate from programs)
+                fees: {
+                    min: formData.programs.length > 0
+                        ? Math.min(...formData.programs.map(p => parseFloat(p.fees) || 0).filter(f => f > 0))
+                        : 0,
+                    max: formData.programs.length > 0
+                        ? Math.max(...formData.programs.map(p => parseFloat(p.fees) || 0))
+                        : 0
+                },
+
+                // Placements (default values)
+                placements: {
+                    medianSalary: 0,
+                    rating: 0
+                },
+
+                // Quick Facts
+                quickFacts: formData.quickFacts,
+
+                // Languages
+                languages: formData.languages,
+
+                // Food Details
+                foodDetails: formData.foodDetails,
+
+                // Rankings
+                rankings: formData.rankings,
+
+                // Study Options
+                studyOptions: formData.studyOptions,
+
+                // Features
+                features: formData.features,
+
+                // Media Gallery - Clean up and format for backend
+                mediaGallery: formData.mediaGallery
+                    .filter((media: any) => media.src && media.src.trim() !== '') // Only include items with valid src
+                    .map((media: any) => ({
+                        type: media.type,
+                        src: media.src,
+                        alt: media.alt || '',
+                        thumbnail: media.thumbnail || '',
+                        isUploaded: media.isUploaded || false,
+                        filename: media.filename || '',
+                        category: media.category || 'gallery'
+                        // Remove temporary fields like _uploadMode and _filePreview
+                    })),
+
+                // Hostel Information
+                hostel: formData.hostel,
+
+                // Active status
+                isActive: true
+            };
+
+            console.log('Transformed college data:', transformedData);
+
+            // Make API call to save college (admin protected route)
+            const result = await collegesAPI.create(transformedData);
+            console.log('College added successfully:', result.data);
 
             // Show success message and redirect
-            alert('College added successfully!');
-            navigate('/');
+            alert('College added successfully! It will now appear on the listing page.');
+            // Redirect to the selected stream page
+            const streamPath = formData.basicInfo.stream.toLowerCase().replace(/ /g, '-');
+            navigate(`/filter/${streamPath}`);
         } catch (error) {
             console.error('Error adding college:', error);
-            alert('Error adding college. Please try again.');
+            const axiosErrorMessage = (error as any)?.response?.data?.error || (error as any)?.response?.data?.message;
+            alert(`Error adding college: ${axiosErrorMessage || (error instanceof Error ? error.message : 'Please try again.')}`);
         } finally {
             setIsSubmitting(false);
         }
@@ -263,8 +390,8 @@ const AddCollege: React.FC = () => {
                                                 type="button"
                                                 onClick={() => setActiveSection(section.id)}
                                                 className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all font-medium ${activeSection === section.id
-                                                        ? 'bg-gradient-to-r from-[#F57C00] to-[#E67300] text-white shadow-md'
-                                                        : 'text-gray-700 hover:bg-gray-100'
+                                                    ? 'bg-gradient-to-r from-[#F57C00] to-[#E67300] text-white shadow-md'
+                                                    : 'text-gray-700 hover:bg-gray-100'
                                                     }`}
                                             >
                                                 <Icon className="w-5 h-5" />

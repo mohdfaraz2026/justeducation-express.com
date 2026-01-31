@@ -1,0 +1,9 @@
+node_modules
+.env
+*.log
+.DS_Store
+Thumbs.db
+
+# Storage directory - uploaded media files
+storage/*
+!storage/.gitkeep

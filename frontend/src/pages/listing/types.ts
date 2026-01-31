@@ -8,6 +8,7 @@ export interface BasicInfo {
     established: string;
     students: string;
     rating: string;
+    stream: string;
     type: string;
     description: string;
     image: string;

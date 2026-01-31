@@ -37,7 +37,7 @@ export const educationHubs = {
                 image: "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=400&h=300&fit=crop"
             },
             {
-                name: "Madrasas & Religious Schools",
+                name: "Religious Schools",
                 icon: "🕌",
                 count: "620+",
                 image: "https://images.unsplash.com/photo-1591604466107-ec97de577aff?w=400&h=300&fit=crop"

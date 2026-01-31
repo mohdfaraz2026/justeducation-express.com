@@ -3,17 +3,23 @@ import MainLayout from './components/layouts/MainLayout';
 import Home from './pages/homepage/Home';
 import About from './pages/about/About';
 import AddCollege from './pages/listing/AddCollege';
+import EngineeringListing from './pages/listing/EngineeringListing';
 
-// Import all stream pages
-import EngineeringStream from './pages/streams/Engineering';
-import ManagementStream from './pages/streams/Management';
-import MedicalStream from './pages/streams/Medical';
-import ScienceStream from './pages/streams/Science';
-import LawStream from './pages/streams/Law';
-import PharmacyStream from './pages/streams/Pharmacy';
-import ComputerApplicationStream from './pages/streams/ComputerApplication';
-import ArtsStream from './pages/streams/Arts';
-import ArchitectureStream from './pages/streams/Architecture';
+// Import stream page (removed - unused)
+// import StreamPage from './pages/streams/StreamPage';
+
+// Import filter page
+import FilterPage from './pages/filter/FilterPage';
+
+// Import college detail page
+import CollegeDetails from './pages/universityViewPage/CollegeDetails';
+
+// Import admin pages
+import AdminLogin from './pages/admin/AdminLogin';
+import AdminDashboard from './pages/admin/AdminDashboard';
+import StreamManagement from './pages/admin/StreamManagement';
+import ViewColleges from './pages/admin/ViewColleges';
+import EditCollege from './pages/admin/EditCollege';
 
 function App() {
   return (
@@ -23,16 +29,25 @@ function App() {
         <Route path="about" element={<About />} />
         <Route path="add-college" element={<AddCollege />} />
 
-        {/* Stream Routes */}
-        <Route path="stream/engineering" element={<EngineeringStream />} />
-        <Route path="stream/management" element={<ManagementStream />} />
-        <Route path="stream/medical" element={<MedicalStream />} />
-        <Route path="stream/science" element={<ScienceStream />} />
-        <Route path="stream/law" element={<LawStream />} />
-        <Route path="stream/pharmacy" element={<PharmacyStream />} />
-        <Route path="stream/computer-application" element={<ComputerApplicationStream />} />
-        <Route path="stream/arts" element={<ArtsStream />} />
-        <Route path="stream/architecture" element={<ArchitectureStream />} />
+        {/* College Listing Routes */}
+        <Route path="colleges/engineering" element={<EngineeringListing />} />
+
+        {/* College Detail Route */}
+        <Route path="college/:id" element={<CollegeDetails />} />
+
+        {/* Dynamic Stream Route (removed - unused) */}
+        {/* <Route path="stream/:streamId" element={<StreamPage />} /> */}
+
+        {/* Filter Routes */}
+        <Route path="filter" element={<FilterPage />} />
+        <Route path="filter/:streamId" element={<FilterPage />} />
+
+        {/* Admin Routes */}
+        <Route path="admin/login" element={<AdminLogin />} />
+        <Route path="admin/dashboard" element={<AdminDashboard />} />
+        <Route path="admin/streams" element={<StreamManagement />} />
+        <Route path="admin/colleges" element={<ViewColleges />} />
+        <Route path="admin/colleges/:id/edit" element={<EditCollege />} />
       </Route>
     </Routes>
   );

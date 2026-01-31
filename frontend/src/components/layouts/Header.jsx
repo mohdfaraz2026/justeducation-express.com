@@ -66,6 +66,17 @@ const Header = () => {
                         >
                             Listing
                         </NavLink>
+                        <NavLink
+                            to="/admin/login"
+                            className={({ isActive }) =>
+                                `text-sm font-semibold transition-all duration-300 ${isActive
+                                    ? 'text-orange-400'
+                                    : 'text-white hover:text-orange-400'
+                                }`
+                            }
+                        >
+                            Admin
+                        </NavLink>
                     </div>
 
                     {/* CTA Button - Desktop */}
@@ -152,6 +163,18 @@ const Header = () => {
                                 }
                             >
                                 Listing
+                            </NavLink>
+                            <NavLink
+                                to="/admin/login"
+                                onClick={toggleMobileMenu}
+                                className={({ isActive }) =>
+                                    `text-sm font-semibold py-2 px-4 rounded-lg transition-all duration-300 ${isActive
+                                        ? 'bg-orange-500 text-white'
+                                        : 'text-white hover:bg-[#0F4D73]'
+                                    }`
+                                }
+                            >
+                                Admin
                             </NavLink>
                             <button className="w-full py-2.5 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-bold rounded-lg shadow-md text-sm">
                                 Explore Colleges
