@@ -11,7 +11,6 @@ const StreamManagement = () => {
         name: '',
         description: '',
         color: 'from-blue-600 to-cyan-600',
-        icon: '🎓',
         image: '',
         subStreams: []
     });
@@ -29,7 +28,7 @@ const StreamManagement = () => {
     const fetchStreams = async () => {
         try {
             setLoading(true);
-            const response = await fetch('http://localhost:5000/api/streams');
+            const response = await fetch(`${import.meta.env.VITE_API_URL}/streams`);
             const data = await response.json();
             setStreams(data.data);
         } catch (error) {
@@ -47,7 +46,6 @@ const StreamManagement = () => {
                 name: stream.name,
                 description: stream.description,
                 color: stream.color,
-                icon: stream.icon,
                 image: stream.image,
                 subStreams: stream.subStreams || []
             });
@@ -58,7 +56,6 @@ const StreamManagement = () => {
                 name: '',
                 description: '',
                 color: 'from-blue-600 to-cyan-600',
-                icon: '🎓',
                 image: '',
                 subStreams: []
             });
@@ -103,8 +100,8 @@ const StreamManagement = () => {
         e.preventDefault();
         try {
             const url = editingStream
-                ? `http://localhost:5000/api/streams/admin/${editingStream.id}`
-                : 'http://localhost:5000/api/streams/admin/create';
+                ? `${import.meta.env.VITE_API_URL}/streams/admin/${editingStream.id}`
+                : `${import.meta.env.VITE_API_URL}/streams/admin/create`;
 
             const method = editingStream ? 'PUT' : 'POST';
 
@@ -136,7 +133,7 @@ const StreamManagement = () => {
     const handleDeleteStream = async (streamId) => {
         if (window.confirm('Are you sure you want to delete this stream?')) {
             try {
-                const response = await fetch(`http://localhost:5000/api/streams/admin/${streamId}`, {
+                const response = await fetch(`${import.meta.env.VITE_API_URL}/streams/admin/${streamId}`, {
                     method: 'DELETE'
                 });
 
@@ -217,7 +214,7 @@ const StreamManagement = () => {
                                 </div>
                                 <div>
                                     <h4 className="font-semibold text-gray-700 mb-2 flex items-center justify-between">
-                                        <span>Sub-Streams</span>
+                                        <span>Courses</span>
                                         <span className="text-xs bg-gray-100 px-2 py-1 rounded">{stream.subStreams?.length || 0}</span>
                                     </h4>
                                     <div className="space-y-1 max-h-40 overflow-y-auto">
@@ -226,7 +223,7 @@ const StreamManagement = () => {
                                                 <div className="font-medium text-gray-800">{sub.name}</div>
                                                 <div className="text-gray-500 text-xs">{sub.duration}</div>
                                             </div>
-                                        )) || <p className="text-gray-400 text-sm">No sub-streams</p>}
+                                        )) || <p className="text-gray-400 text-sm">No courses</p>}
                                     </div>
                                 </div>
                             </div>
@@ -283,19 +280,7 @@ const StreamManagement = () => {
                                         />
                                     </div>
 
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                                            Icon (Emoji)
-                                        </label>
-                                        <input
-                                            type="text"
-                                            name="icon"
-                                            value={formData.icon}
-                                            onChange={handleInputChange}
-                                            className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
-                                            placeholder="⚙️"
-                                        />
-                                    </div>
+
 
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -342,11 +327,11 @@ const StreamManagement = () => {
                                     </div>
                                 </div>
 
-                                {/* Sub-Streams Section */}
+                                {/* Courses Section */}
                                 <div className="border-t pt-6">
-                                    <h3 className="text-lg font-semibold text-gray-800 mb-4">Sub-Streams / Courses</h3>
+                                    <h3 className="text-lg font-semibold text-gray-800 mb-4">Courses</h3>
 
-                                    {/* Add Sub-Stream Form */}
+                                    {/* Add Course Form */}
                                     <div className="bg-gray-50 p-4 rounded-lg mb-4">
                                         <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
                                             <input
@@ -383,7 +368,7 @@ const StreamManagement = () => {
                                         </div>
                                     </div>
 
-                                    {/* Sub-Streams List */}
+                                    {/* Courses List */}
                                     <div className="space-y-2">
                                         {formData.subStreams.map((sub, index) => (
                                             <div key={index} className="flex items-center justify-between bg-white border p-3 rounded-lg">
@@ -403,7 +388,7 @@ const StreamManagement = () => {
                                             </div>
                                         ))}
                                         {formData.subStreams.length === 0 && (
-                                            <p className="text-gray-400 text-center py-4">No sub-streams added yet</p>
+                                            <p className="text-gray-400 text-center py-4">No courses added yet</p>
                                         )}
                                     </div>
                                 </div>

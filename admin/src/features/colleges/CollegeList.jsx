@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Search, Filter, Loader2, AlertCircle } from 'lucide-react';
-import CollegeCard from '../components/CollegeCard';
+import CollegeCard from './CollegeCard';
 import axios from 'axios';
 
 const ViewColleges = () => {
@@ -34,7 +34,7 @@ const ViewColleges = () => {
                 ...filters
             };
 
-            const response = await axios.get('http://localhost:5000/api/admin/colleges', {
+            const response = await axios.get(`${import.meta.env.VITE_API_URL}/admin/colleges`, {
                 headers: { Authorization: `Bearer ${token}` },
                 params
             });

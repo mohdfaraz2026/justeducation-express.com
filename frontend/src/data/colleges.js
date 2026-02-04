@@ -3,7 +3,6 @@ export const featuredColleges = [
     {
         id: 'iit-delhi',
         name: 'Indian Institute of Technology Delhi',
-        icon: '🎓',
         rating: 4.8,
         reviewCount: 2847,
         location: 'New Delhi, Delhi',
@@ -17,7 +16,6 @@ export const featuredColleges = [
     {
         id: 'aiims-delhi',
         name: 'All India Institute of Medical Sciences',
-        icon: '🏥',
         rating: 4.9,
         reviewCount: 3521,
         location: 'New Delhi, Delhi',
@@ -31,7 +29,6 @@ export const featuredColleges = [
     {
         id: 'iim-ahmedabad',
         name: 'Indian Institute of Management Ahmedabad',
-        icon: '💼',
         rating: 4.7,
         reviewCount: 1923,
         location: 'Ahmedabad, Gujarat',
@@ -45,7 +42,6 @@ export const featuredColleges = [
     {
         id: 'nlu-delhi',
         name: 'National Law University Delhi',
-        icon: '⚖️',
         rating: 4.6,
         reviewCount: 1456,
         location: 'New Delhi, Delhi',
@@ -59,7 +55,6 @@ export const featuredColleges = [
     {
         id: 'nid-ahmedabad',
         name: 'National Institute of Design',
-        icon: '🎨',
         rating: 4.5,
         reviewCount: 892,
         location: 'Ahmedabad, Gujarat',

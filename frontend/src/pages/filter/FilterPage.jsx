@@ -1,21 +1,110 @@
 import { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import useFilters from './hooks/useFilters';
-import FilterSidebar from './components/FilterSidebar';
+import DynamicFilterSidebar from './components/DynamicFilterSidebar';
 import CollegeListCard from './components/CollegeListCard';
 import SortControls from './components/SortControls';
 import Pagination from './components/Pagination';
 
 const FilterPage = () => {
-    const { streamId } = useParams();
+    const { streamId, streamSlug: routeStreamSlug, courseSlug: routeCourseSlug } = useParams();
+    const [searchParams] = useSearchParams();
     const { filters, sortBy, order, page, updateFilters, clearFilters, updateSort, setPage } = useFilters(streamId);
 
     const [colleges, setColleges] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState('');
+    const [error, setError] = useState(null); // Changed from '' to null
     const [totalPages, setTotalPages] = useState(1);
     const [totalColleges, setTotalColleges] = useState(0);
     const [stream, setStream] = useState(null);
+    const [filterOptions, setFilterOptions] = useState([]);
+
+    // Manual URL parsing as fallback since React Router params aren't working
+    const pathname = window.location.pathname;
+    let streamSlug = routeStreamSlug;
+    let courseSlug = routeCourseSlug;
+
+    // Parse pathname manually: /engineering-colleges or /engineering-colleges/btech
+    if (!streamSlug && pathname.includes('-colleges')) {
+        const match = pathname.match(/\/([^\/]+)-colleges(?:\/([^\/]+))?/);
+        if (match) {
+            streamSlug = match[1]; // e.g., "engineering"
+            courseSlug = match[2] || null; // e.g., "btech" or null
+        }
+    }
+
+    // Parse SEO-friendly URL and auto-apply filters
+    useEffect(() => {
+        const initializeFilters = async () => {
+            const autoFilters = {};
+
+            // Handle stream slug from URL (e.g., "engineering" from "/engineering-colleges")
+            if (streamSlug) {
+                const streamData = await getStreamFromSlug(streamSlug);
+                if (streamData) {
+                    autoFilters.stream = streamData.name;
+                    // Set stream details for breadcrumb and description
+                    setStream(streamData);
+                }
+            }
+
+            // Handle course slug from URL (e.g., "btech" from "/engineering-colleges/btech")
+            if (courseSlug) {
+                const courseName = await getCourseNameFromSlug(courseSlug);
+                if (courseName) {
+                    autoFilters.courses = courseName;
+                }
+            }
+
+            // Apply auto-filters if we found any
+            if (Object.keys(autoFilters).length > 0) {
+                updateFilters(autoFilters);
+            }
+        };
+
+        initializeFilters();
+    }, [streamSlug, courseSlug]);
+
+    // Helper: Fetch full stream details from backend by slug
+    const getStreamFromSlug = async (slug) => {
+        try {
+            const response = await fetch(`${import.meta.env.VITE_API_URL}/streams`);
+            const result = await response.json();
+
+            if (result.success && Array.isArray(result.data)) {
+                const stream = result.data.find(s => s.id === slug);
+                return stream || null;
+            }
+
+            console.warn('Invalid API response:', result);
+            return null;
+        } catch (err) {
+            console.error('Error fetching stream from slug:', err);
+            return null;
+        }
+    };
+
+    // Helper: Convert course slug to course name by querying filter options
+    const getCourseNameFromSlug = async (slug) => {
+        try {
+            const response = await fetch(`${import.meta.env.VITE_API_URL}/filters/active`);
+            const data = await response.json();
+
+            if (data.success) {
+                const coursesFilter = data.data.find(f => f.filterId === 'courses');
+                if (coursesFilter) {
+                    const option = coursesFilter.options.find(opt =>
+                        opt.metadata?.slug === slug ||
+                        opt.value.toLowerCase().replace(/[^a-z0-9]+/g, '-') === slug
+                    );
+                    return option?.value;
+                }
+            }
+        } catch (err) {
+            console.error('Error fetching course from slug:', err);
+        }
+        return null;
+    };
 
     useEffect(() => {
         if (streamId) {
@@ -29,7 +118,7 @@ const FilterPage = () => {
 
     const fetchStreamData = async () => {
         try {
-            const response = await fetch(`http://localhost:5000/api/streams/${streamId}`);
+            const response = await fetch(`${import.meta.env.VITE_API_URL}/streams/${streamId}`);
             const data = await response.json();
             if (data.success) {
                 setStream(data.data);
@@ -53,7 +142,7 @@ const FilterPage = () => {
             params.append('page', page);
             params.append('limit', 20);
 
-            const response = await fetch(`http://localhost:5000/api/colleges?${params.toString()}`);
+            const response = await fetch(`${import.meta.env.VITE_API_URL}/colleges?${params.toString()}`);
             const data = await response.json();
 
             if (data.success) {
@@ -71,24 +160,34 @@ const FilterPage = () => {
 
     return (
         <div className="min-h-screen bg-gray-50/50">
-            {/* Header */}
-            <div className="bg-white border-b border-gray-200 sticky top-0 z-30">
-                <div className="container mx-auto px-4 max-w-7xl py-6">
-                    <div className="flex flex-col gap-2">
-                        <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
-                            <span className="hover:text-[#0B3C5D] cursor-pointer transition-colors">Home</span>
-                            <span>/</span>
-                            <span className="font-medium text-gray-900">{stream ? stream.name : 'Colleges'}</span>
+            {/* Header - TEMPORARILY REMOVED */}
+            {stream && (
+                <div className="bg-white border-b border-gray-200 sticky top-0 z-30">
+                    <div className="container mx-auto px-4 max-w-7xl py-6">
+                        <div className="flex flex-col gap-2">
+                            <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
+                                <span>Home</span>
+                                <span>/</span>
+                                <span className="font-medium text-gray-900">{stream.name}</span>
+                                {filters.courses && (
+                                    <>
+                                        <span>/</span>
+                                        <span className="font-medium text-gray-900">{filters.courses}</span>
+                                    </>
+                                )}
+                            </div>
+
+                            <h1 className="text-2xl md:text-4xl font-extrabold text-[#0B3C5D] tracking-tight">
+                                {filters.courses ? `${filters.courses} Colleges` : `${stream.name} Colleges`}
+                            </h1>
+
+                            <p className="text-gray-500 max-w-2xl text-sm md:text-base">
+                                {stream.description}
+                            </p>
                         </div>
-                        <h1 className="text-2xl md:text-4xl font-extrabold text-[#0B3C5D] tracking-tight">
-                            {stream ? `${stream.name} Colleges` : 'Find Best Colleges'}
-                        </h1>
-                        <p className="text-gray-500 max-w-2xl text-sm md:text-base">
-                            Explore top-rated verified colleges with improved filters, authentic reviews, and detailed fee structures.
-                        </p>
                     </div>
                 </div>
-            </div>
+            )}
 
             {/* Main Content */}
             <div className="container mx-auto px-4 max-w-7xl py-8">
@@ -96,7 +195,7 @@ const FilterPage = () => {
                 {/* Mobile Filter Toggle (Visible only on small screens) */}
                 <div className="md:hidden mb-6">
                     <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-                        <FilterSidebar
+                        <DynamicFilterSidebar
                             filters={filters}
                             onFilterChange={updateFilters}
                             onClearFilters={clearFilters}
@@ -107,7 +206,7 @@ const FilterPage = () => {
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
                     {/* Filter Sidebar (Desktop) */}
                     <div className="hidden md:block relative md:col-span-4 lg:col-span-3">
-                        <FilterSidebar
+                        <DynamicFilterSidebar
                             filters={filters}
                             onFilterChange={updateFilters}
                             onClearFilters={clearFilters}

@@ -101,61 +101,78 @@ const Home = () => {
                     {/* Streams Grid */}
                     {!loading && !error && streams.length > 0 && (
                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-                            {streams.map((stream) => (
-                                <Link
-                                    key={stream.id}
-                                    to={`/filter/${stream.id}`}
-                                    className="group bg-white rounded-lg shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-200 hover:border-blue-500"
-                                >
-                                    {/* Simple Header */}
-                                    <div className="bg-gray-50 border-l-4 border-blue-600 p-5">
-                                        <div className="flex items-center gap-3">
-                                            <span className="text-3xl">{stream.icon || '🎓'}</span>
-                                            <div>
-                                                <h3 className="text-lg font-bold text-gray-800">{stream.name}</h3>
-                                                <div className="flex items-center gap-1 text-sm text-gray-600 mt-1">
-                                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                                                    </svg>
-                                                    <span>{stream.totalColleges} Colleges</span>
+                            {streams.map((stream) => {
+                                // Generate SEO-friendly slug from stream ID
+                                const streamSlug = stream.id || stream.name.toLowerCase().replace(/\s+/g, '-');
+
+                                return (
+                                    <div
+                                        key={stream.id}
+                                        className="group bg-white rounded-lg shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-200 hover:border-blue-500"
+                                    >
+                                        {/* Simple Header - Make clickable */}
+                                        <Link to={`/${streamSlug}-colleges`} className="block">
+                                            <div className="bg-gray-50 border-l-4 border-blue-600 p-5">
+                                                <div className="flex items-center gap-3">
+                                                    <span className="text-3xl">{stream.icon || '🎓'}</span>
+                                                    <div>
+                                                        <h3 className="text-lg font-bold text-gray-800">{stream.name}</h3>
+                                                        <div className="flex items-center gap-1 text-sm text-gray-600 mt-1">
+                                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                                            </svg>
+                                                            <span>{stream.totalColleges} Colleges</span>
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             </div>
-                                        </div>
-                                    </div>
+                                        </Link>
 
-                                    {/* Content */}
-                                    <div className="p-5">
-                                        {/* Sub-Streams - Simple List */}
-                                        {stream.subStreams && stream.subStreams.length > 0 && (
-                                            <div className="mb-4">
-                                                <div className="space-y-1.5">
-                                                    {stream.subStreams.slice(0, 4).map((subStream, index) => (
-                                                        <div key={index} className="flex items-center gap-2 text-sm text-gray-700">
-                                                            <div className="w-1.5 h-1.5 rounded-full bg-blue-600 flex-shrink-0"></div>
-                                                            <span>{subStream.name}</span>
-                                                        </div>
-                                                    ))}
-                                                    {stream.subStreams.length > 4 && (
-                                                        <div className="text-sm text-blue-600 font-medium pl-3.5">
-                                                            +{stream.subStreams.length - 4} more
-                                                        </div>
-                                                    )}
+                                        {/* Content */}
+                                        <div className="p-5">
+                                            {/* Sub-Streams - Clickable Course Links */}
+                                            {stream.subStreams && stream.subStreams.length > 0 && (
+                                                <div className="mb-4">
+                                                    <div className="space-y-1.5">
+                                                        {stream.subStreams.slice(0, 4).map((subStream, index) => {
+                                                            const courseSlug = subStream.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+                                                            return (
+                                                                <Link
+                                                                    key={index}
+                                                                    to={`/${streamSlug}-colleges/${courseSlug}`}
+                                                                    onClick={(e) => e.stopPropagation()}
+                                                                    className="flex items-center gap-2 text-sm text-gray-700 hover:text-blue-600 hover:translate-x-1 transition-all"
+                                                                >
+                                                                    <div className="w-1.5 h-1.5 rounded-full bg-blue-600 flex-shrink-0"></div>
+                                                                    <span>{subStream.name}</span>
+                                                                </Link>
+                                                            );
+                                                        })}
+                                                        {stream.subStreams.length > 4 && (
+                                                            <Link
+                                                                to={`/${streamSlug}-colleges`}
+                                                                className="text-sm text-blue-600 font-medium pl-3.5 hover:underline"
+                                                            >
+                                                                +{stream.subStreams.length - 4} more
+                                                            </Link>
+                                                        )}
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        )}
+                                            )}
 
-                                        {/* Explore Button */}
-                                        <div className="flex items-center justify-between pt-4 border-t border-gray-200">
-                                            <span className="text-sm font-semibold text-blue-600">
-                                                View Colleges
-                                            </span>
-                                            <svg className="w-5 h-5 text-blue-600 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                                            </svg>
+                                            {/* Explore Button */}
+                                            <Link to={`/${streamSlug}-colleges`} className="flex items-center justify-between pt-4 border-t border-gray-200">
+                                                <span className="text-sm font-semibold text-blue-600">
+                                                    View Colleges
+                                                </span>
+                                                <svg className="w-5 h-5 text-blue-600 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                                                </svg>
+                                            </Link>
                                         </div>
                                     </div>
-                                </Link>
-                            ))}
+                                );
+                            })}
                         </div>
                     )}
 

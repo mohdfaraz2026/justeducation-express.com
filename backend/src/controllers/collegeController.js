@@ -16,45 +16,123 @@ const buildStreamMatchRegex = (stream) => {
     return new RegExp(`^${tokens.join('[-\\s]+')}$`, 'i');
 };
 
-// @desc    Get all colleges with filters
+// @desc    Get all colleges with dynamic filters
 // @route   GET /api/colleges
 // @access  Public
 exports.getAllColleges = async (req, res) => {
     try {
         const {
-            stream,
-            city,
-            state,
-            ownership,
-            minFees,
-            maxFees,
-            minRating,
-            specialization,
             sortBy = 'rating',
             order = 'desc',
             page = 1,
-            limit = 20
+            limit = 20,
+            ...queryFilters // All other parameters are treated as filters
         } = req.query;
 
         // Build filter object
         const filter = { isActive: true };
 
-        if (stream) {
-            const streamRegex = buildStreamMatchRegex(stream);
-            if (streamRegex) filter.stream = streamRegex;
-        }
-        if (city) filter['location.city'] = new RegExp(city, 'i');
-        if (state) filter['location.state'] = new RegExp(state, 'i');
-        if (ownership) filter.ownership = ownership;
-        if (minRating) filter.rating = { $gte: parseFloat(minRating) };
-        if (specialization) filter.specializations = { $in: [specialization] };
+        // Process each query parameter as a filter
+        for (const [key, value] of Object.entries(queryFilters)) {
+            if (!value) continue; // Skip empty values
 
-        // Fees filter
-        if (minFees || maxFees) {
-            filter.$or = [
-                { 'fees.min': { $gte: parseInt(minFees) || 0, $lte: parseInt(maxFees) || Infinity } },
-                { 'fees.max': { $gte: parseInt(minFees) || 0, $lte: parseInt(maxFees) || Infinity } }
-            ];
+            // Handle special cases
+            switch (key) {
+                case 'stream':
+                    // Stream uses regex for flexible matching
+                    const streamRegex = buildStreamMatchRegex(value);
+                    if (streamRegex) filter.stream = streamRegex;
+                    break;
+
+                case 'city':
+                    filter['location.city'] = new RegExp(value, 'i');
+                    break;
+
+                case 'state':
+                    filter['location.state'] = new RegExp(value, 'i');
+                    break;
+
+                case 'region':
+                    filter['location.region'] = new RegExp(value, 'i');
+                    break;
+
+                case 'minFees':
+                case 'maxFees':
+                    // Handle fees range (processed together)
+                    if (!filter['$or']) {
+                        const minVal = parseInt(queryFilters.minFees) || 0;
+                        const maxVal = parseInt(queryFilters.maxFees) || Infinity;
+                        filter.$or = [
+                            { 'fees.min': { $gte: minVal, $lte: maxVal } },
+                            { 'fees.max': { $gte: minVal, $lte: maxVal } }
+                        ];
+                    }
+                    break;
+
+                case 'minRating':
+                    filter.rating = { $gte: parseFloat(value) };
+                    break;
+
+                case 'minPackage':
+                case 'maxPackage':
+                    // Handle average package range
+                    if (!filter['placementDetails.averagePackage.min']) {
+                        const minPkg = parseInt(queryFilters.minPackage) || 0;
+                        const maxPkg = parseInt(queryFilters.maxPackage) || Infinity;
+                        filter['placementDetails.averagePackage.min'] = { $gte: minPkg };
+                        if (maxPkg !== Infinity) {
+                            filter['placementDetails.averagePackage.max'] = { $lte: maxPkg };
+                        }
+                    }
+                    break;
+
+                case 'courseLevel':
+                case 'modeOfStudy':
+                case 'programType':
+                case 'courseDuration':
+                case 'approvalAgencies':
+                    // Array filters - check if value is in array
+                    filter[key] = { $in: Array.isArray(value) ? value : [value] };
+                    break;
+
+                case 'specialization':
+                case 'specializations':
+                    filter.specializations = { $in: Array.isArray(value) ? value : [value] };
+                    break;
+
+                case 'examsAccepted':
+                    filter.examsAccepted = { $in: Array.isArray(value) ? value : [value] };
+                    break;
+
+                case 'accreditation':
+                    filter['accreditations.type'] = { $in: Array.isArray(value) ? value : [value] };
+                    break;
+
+                case 'placement':
+                    // Boolean filter for placement availability
+                    if (value === 'true' || value === true) {
+                        filter['placementDetails.available'] = true;
+                    }
+                    break;
+
+                // Direct match filters
+                case 'ownership':
+                case 'credentialType':
+                case 'collegeCategory':
+                case 'universityType':
+                case 'gender':
+                case 'admissionStatus':
+                    filter[key] = value;
+                    break;
+
+                default:
+                    // For any other filter, try direct match
+                    if (typeof value === 'string') {
+                        filter[key] = new RegExp(value, 'i');
+                    } else {
+                        filter[key] = value;
+                    }
+            }
         }
 
         // Sort options
@@ -81,6 +159,7 @@ exports.getAllColleges = async (req, res) => {
             data: colleges
         });
     } catch (error) {
+        console.error('Error in getAllColleges:', error);
         res.status(500).json({
             success: false,
             message: 'Server Error',
@@ -314,30 +393,3 @@ exports.getAllCollegesAdmin = async (req, res) => {
     }
 };
 
-// @desc    Get filter options
-// @route   GET /api/colleges/filters
-// @access  Public
-exports.getFilterOptions = async (req, res) => {
-    try {
-        const cities = await College.distinct('location.city', { isActive: true });
-        const states = await College.distinct('location.state', { isActive: true });
-        const specializations = await College.distinct('specializations', { isActive: true });
-        const exams = await College.distinct('examsAccepted', { isActive: true });
-
-        res.status(200).json({
-            success: true,
-            data: {
-                cities: cities.sort(),
-                states: states.sort(),
-                specializations: specializations.sort(),
-                exams: exams.sort()
-            }
-        });
-    } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: 'Server Error',
-            error: error.message
-        });
-    }
-};

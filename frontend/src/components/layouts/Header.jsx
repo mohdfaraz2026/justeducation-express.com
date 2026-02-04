@@ -67,7 +67,7 @@ const Header = () => {
                             Listing
                         </NavLink>
                         <a
-                            href="http://localhost:5174/admin/login"
+                            href={`${import.meta.env.VITE_ADMIN_URL}/admin/login`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm font-semibold text-white hover:text-orange-400 transition-all duration-300"

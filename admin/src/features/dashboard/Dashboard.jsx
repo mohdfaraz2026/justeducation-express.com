@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BookOpen, Plus, Building2, LogOut } from 'lucide-react';
+import { BookOpen, Plus, Building2 } from 'lucide-react';
 
-const AdminDashboard = () => {
+const Dashboard = () => {
     const navigate = useNavigate();
-    const adminUser = JSON.parse(localStorage.getItem('adminUser') || '{}');
     const [stats, setStats] = useState({
         totalStreams: 0,
         totalColleges: 0,
@@ -18,11 +17,11 @@ const AdminDashboard = () => {
     const fetchStats = async () => {
         try {
             // Fetch streams
-            const streamsResponse = await fetch('http://localhost:5000/api/streams');
+            const streamsResponse = await fetch(`${import.meta.env.VITE_API_URL}/streams`);
             const streamsData = await streamsResponse.json();
 
             // Fetch colleges
-            const collegesResponse = await fetch('http://localhost:5000/api/colleges');
+            const collegesResponse = await fetch(`${import.meta.env.VITE_API_URL}/colleges`);
             const collegesData = await collegesResponse.json();
 
             setStats({
@@ -34,12 +33,6 @@ const AdminDashboard = () => {
             console.error('Error fetching stats:', error);
             setStats(prev => ({ ...prev, loading: false }));
         }
-    };
-
-    const handleLogout = () => {
-        localStorage.removeItem('adminToken');
-        localStorage.removeItem('adminUser');
-        navigate('/admin/login');
     };
 
     const actionCards = [
@@ -64,7 +57,7 @@ const AdminDashboard = () => {
             hoverColor: 'hover:bg-[#0a3451]',
             iconBg: 'bg-[#0d4568]',
             textColor: 'text-blue-100',
-            onClick: () => navigate('/add-college')
+            onClick: () => navigate('/admin/colleges')
         },
         {
             title: 'View Colleges',
@@ -82,26 +75,13 @@ const AdminDashboard = () => {
 
     return (
         <div className="min-h-screen bg-gray-50">
-            {/* Header */}
-            <header className="bg-white shadow-sm border-b border-gray-200">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-                    <div className="flex justify-between items-center">
-                        <div>
-                            <h1 className="text-2xl font-bold text-[#0B3C5D]">
-                                Admin Dashboard
-                            </h1>
-                            <p className="text-sm text-gray-600">Welcome, {adminUser.username}</p>
-                        </div>
-                        <button
-                            onClick={handleLogout}
-                            className="flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
-                        >
-                            <LogOut className="w-4 h-4" />
-                            Logout
-                        </button>
-                    </div>
+            {/* Page Header */}
+            <div className="bg-white shadow-sm border-b border-gray-200">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                    <h1 className="text-3xl font-bold text-[#0B3C5D]">Dashboard</h1>
+                    <p className="text-gray-600 mt-1">Overview of your platform</p>
                 </div>
-            </header>
+            </div>
 
             {/* Main Content */}
             <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -168,4 +148,4 @@ const AdminDashboard = () => {
     );
 };
 
-export default AdminDashboard;
+export default Dashboard;

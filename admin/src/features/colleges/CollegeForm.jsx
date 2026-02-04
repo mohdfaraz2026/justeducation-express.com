@@ -6,10 +6,10 @@ import {
     Image as ImageIcon, Info, Home
 } from 'lucide-react';
 import axios from 'axios';
-import WysiwygEditor from '../components/WysiwygEditor';
-import CourseManager from '../components/CourseManager';
-import HostelManager from '../components/HostelManager';
-import { states, getCitiesByState } from '../data/locations';
+import WysiwygEditor from '../../components/forms/WysiwygEditor';
+import CourseManager from './components/CourseManager';
+import HostelManager from './components/HostelManager';
+import { states, getCitiesByState } from '../../data/locations';
 
 const EditCollege = () => {
     const { id } = useParams();
@@ -80,7 +80,7 @@ const EditCollege = () => {
     const fetchStreams = async () => {
         try {
             const token = localStorage.getItem('adminToken');
-            const response = await axios.get('http://localhost:5000/api/admin/streams', {
+            const response = await axios.get(`${import.meta.env.VITE_API_URL}/admin/streams`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             if (response.data.success) {
@@ -95,7 +95,7 @@ const EditCollege = () => {
         try {
             setLoading(true);
             const token = localStorage.getItem('adminToken');
-            const response = await axios.get(`http://localhost:5000/api/admin/colleges/${id}`, {
+            const response = await axios.get(`${import.meta.env.VITE_API_URL}/admin/colleges/${id}`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
 
@@ -152,7 +152,7 @@ const EditCollege = () => {
         try {
             const token = localStorage.getItem('adminToken');
             const response = await axios.put(
-                `http://localhost:5000/api/admin/colleges/${id}`,
+                `${import.meta.env.VITE_API_URL}/admin/colleges/${id}`,
                 formData,
                 { headers: { Authorization: `Bearer ${token}` } }
             );

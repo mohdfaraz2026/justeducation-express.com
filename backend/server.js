@@ -11,6 +11,7 @@ const streamRoutes = require('./src/routes/streamRoutes');
 const adminRoutes = require('./src/routes/adminRoutes');
 const collegeRoutes = require('./src/routes/collegeRoutes');
 const uploadRoutes = require('./src/routes/uploadRoutes');
+const filterRoutes = require('./src/routes/filterRoutes');
 
 // Initialize express
 const app = express();
@@ -60,6 +61,7 @@ app.use('/api/streams', streamRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/colleges', collegeRoutes);
 app.use('/api/upload', uploadRoutes);
+app.use('/api/filters', filterRoutes);
 
 // Health check route
 app.get('/api/health', (req, res) => {

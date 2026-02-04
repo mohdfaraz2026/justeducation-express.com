@@ -1,0 +1,11 @@
+=== All FilterIds with options ===
+
+accreditation             -   6 options - Accreditation
+admissionStatus           -   3 options - Admission Status
+approval                  -   7 options - Approval / Agency
+averagePackage            -   4 options - Average Package
+city                      - 116 options - City
+examsAccepted             -  30 options - Exams Accepted
+gender                    -   3 options - Gender
+placementAvailable        -   2 options - Placement
+state                     -  24 options - State

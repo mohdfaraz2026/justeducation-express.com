@@ -65,6 +65,109 @@ const collegeSchema = new mongoose.Schema({
         default: ''
     },
 
+    // ==== NEW FILTER FIELDS ====
+
+    // Location filters
+    'location.region': {
+        type: String,
+        trim: true
+    },
+
+    // Course filters
+    courseLevel: [{
+        type: String,
+        trim: true
+        // e.g., 'Certificate', 'Diploma', 'UG', 'PG', 'Doctorate'
+    }],
+
+    credentialType: {
+        type: String,
+        trim: true
+        // e.g., 'Degree', 'Certificate', 'Diploma'
+    },
+
+    // Mode and Program
+    modeOfStudy: [{
+        type: String,
+        trim: true
+        // e.g., 'Full Time', 'Part Time', 'Distance', 'Online'
+    }],
+
+    programType: [{
+        type: String,
+        trim: true
+        // e.g., 'Regular', 'Executive', 'Weekend'
+    }],
+
+    courseDuration: [{
+        type: String,
+        trim: true
+        // e.g., '3 Months', '6 Months', '1 Year', '2 Years', '3 Years', '4 Years'
+    }],
+
+    // College classification
+    collegeCategory: {
+        type: String,
+        trim: true
+        // e.g., 'Engineering College', 'Medical College', 'Management Institute'
+    },
+
+    universityType: {
+        type: String,
+        trim: true
+        // e.g., 'Central University', 'State University', 'Deemed University', 'Private University'
+    },
+
+    // Approvals and Accreditations
+    approvalAgencies: [{
+        type: String,
+        trim: true
+        // e.g., 'UGC', 'AICTE', 'MCI', 'BCI', 'PCI'
+    }],
+
+    accreditations: [{
+        type: {
+            type: String,
+            trim: true
+            // e.g., 'NAAC', 'NBA', 'ABET'
+        },
+        grade: {
+            type: String,
+            trim: true
+            // e.g., 'A++', 'A+', 'A', 'B++'
+        },
+        validUntil: Date
+    }],
+
+    // Gender classification
+    gender: {
+        type: String,
+        enum: ['Co-Educational', 'Boys Only', 'Girls Only'],
+        default: 'Co-Educational'
+    },
+
+    // Placement details (enhanced)
+    placementDetails: {
+        available: {
+            type: Boolean,
+            default: false
+        },
+        averagePackage: {
+            min: Number,
+            max: Number
+        },
+        highestPackage: Number,
+        placementPercentage: Number,
+        topRecruiters: [String]
+    },
+
+    // Admission status
+    admissionStatus: {
+        type: String,
+        enum: ['Open', 'Closed', 'Upcoming', 'Rolling'],
+        default: 'Open'
+    },
+
     // Contact Information
     contact: {
         phone: String,
@@ -269,8 +372,15 @@ const collegeSchema = new mongoose.Schema({
 collegeSchema.index({ stream: 1, isActive: 1 });
 collegeSchema.index({ 'location.city': 1 });
 collegeSchema.index({ 'location.state': 1 });
+collegeSchema.index({ 'location.region': 1 });
 collegeSchema.index({ ownership: 1 });
 collegeSchema.index({ rating: -1 });
+collegeSchema.index({ courseLevel: 1 });
+collegeSchema.index({ modeOfStudy: 1 });
+collegeSchema.index({ collegeCategory: 1 });
+collegeSchema.index({ universityType: 1 });
+collegeSchema.index({ gender: 1 });
+collegeSchema.index({ admissionStatus: 1 });
 
 const College = mongoose.model('College', collegeSchema);
 

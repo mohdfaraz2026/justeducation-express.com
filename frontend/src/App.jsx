@@ -31,8 +31,16 @@ function App() {
         {/* Dynamic Stream Route (removed - unused) */}
         {/* <Route path="stream/:streamId" element={<StreamPage />} /> */}
 
-        {/* Filter Routes */}
+        {/* Filter Routes - SEO Friendly */}
         <Route path="filter" element={<FilterPage />} />
+
+        {/* Dynamic Stream Routes: /engineering-colleges, /medical-colleges, etc. */}
+        <Route path=":streamSlug-colleges" element={<FilterPage />} />
+
+        {/* Dynamic Stream + Course Routes: /engineering-colleges/btech, /medical-colleges/mbbs */}
+        <Route path=":streamSlug-colleges/:courseSlug" element={<FilterPage />} />
+
+        {/* Legacy filter route with streamId (backward compatibility) */}
         <Route path="filter/:streamId" element={<FilterPage />} />
       </Route>
     </Routes>
