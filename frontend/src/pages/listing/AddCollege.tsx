@@ -1,33 +1,66 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FaUniversity, FaPhone, FaGraduationCap, FaHospitalAlt, FaBook, FaImage, FaDoorOpen, FaChalkboardTeacher } from 'react-icons/fa';
+import { FaUniversity, FaPhone, FaGraduationCap, FaArrowRight, FaArrowLeft, FaCheck } from 'react-icons/fa';
 import BasicInfoForm from './components/BasicInfoForm';
 import ContactAddressForm from './components/ContactAddressForm';
-import AdmissionForm from './components/AdmissionForm';
-import FacilitiesForm from './components/FacilitiesForm';
-import AcademicsForm from './components/AcademicsForm';
-import MediaGalleryForm from './components/MediaGalleryForm';
-import HostelForm from './components/HostelForm';
 import ProgramsForm from './components/ProgramsForm';
+// Other form components - commented out for now (3-step wizard)
+// import AdmissionForm from './components/AdmissionForm';
+// import FacilitiesForm from './components/FacilitiesForm';
+// import AcademicsForm from './components/AcademicsForm';
+// import MediaGalleryForm from './components/MediaGalleryForm';
+// import HostelForm from './components/HostelForm';
 import { CollegeFormData } from './types';
 import { collegesAPI } from '../../services/api';
 
+/**
+ * Auto-derive stream from programs based on program names
+ */
+const deriveStreamFromPrograms = (programs: any[]): string => {
+    if (!programs || programs.length === 0) {
+        return 'general';
+    }
+
+    const streamPatterns: Record<string, string[]> = {
+        'engineering': ['b.tech', 'btech', 'm.tech', 'mtech', 'be', 'me', 'engineering'],
+        'management': ['mba', 'bba', 'pgdm', 'management'],
+        'medical': ['mbbs', 'md', 'ms', 'bds', 'medical', 'medicine'],
+        'pharmacy': ['b.pharm', 'bpharm', 'm.pharm', 'mpharm', 'pharmacy'],
+        'law': ['llb', 'll.b', 'llm', 'll.m', 'law'],
+        'science': ['bsc', 'b.sc', 'msc', 'm.sc', 'science'],
+        'commerce': ['bcom', 'b.com', 'mcom', 'm.com', 'commerce'],
+        'arts': ['ba', 'b.a', 'ma', 'm.a', 'arts'],
+        'computer-application': ['bca', 'b.c.a', 'mca', 'm.c.a'],
+        'architecture': ['b.arch', 'barch', 'm.arch', 'march', 'architecture'],
+    };
+
+    const streamCounts: Record<string, number> = {};
+
+    programs.forEach(program => {
+        const programName = program.name?.toLowerCase() || '';
+        for (const [stream, patterns] of Object.entries(streamPatterns)) {
+            if (patterns.some(pattern => programName.includes(pattern))) {
+                streamCounts[stream] = (streamCounts[stream] || 0) + 1;
+            }
+        }
+    });
+
+    const sortedStreams = Object.entries(streamCounts).sort((a, b) => b[1] - a[1]);
+    return sortedStreams.length > 0 ? sortedStreams[0][0] : 'general';
+};
+
 const AddCollege: React.FC = () => {
     const navigate = useNavigate();
-    const [activeSection, setActiveSection] = useState('basic');
+    const [currentStep, setCurrentStep] = useState(1);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     const [formData, setFormData] = useState<CollegeFormData>({
         basicInfo: {
             name: '',
             shortName: '',
-            location: '',
-            latitude: '',
-            longitude: '',
             established: '',
             students: '',
             rating: '',
-            stream: '',
             type: '',
             description: '',
             image: '',
@@ -38,13 +71,11 @@ const AddCollege: React.FC = () => {
             email: '',
             website: '',
         },
-        address: {
-            collegeAddress: '',
-            officeAddress: '',
-            officePhone: '',
-            officeFax: '',
-            officeEmail: '',
-            officeWebsite: '',
+        location: {
+            state: '',
+            city: '',
+            address: '',
+            mapLink: '',
         },
         admissionProcess: [''],
         eligibility: [''],
@@ -104,7 +135,7 @@ const AddCollege: React.FC = () => {
             setFormData(prev => ({
                 ...prev,
                 [keys[0]]: {
-                    ...(prev[keys[0] as keyof CollegeFormData] as any),
+                    ...(prev as any)[keys[0]],
                     [keys[1]]: value
                 }
             }));
@@ -115,318 +146,289 @@ const AddCollege: React.FC = () => {
         setFormData(prev => ({
             ...prev,
             [parent]: {
-                ...(prev[parent as keyof CollegeFormData] as any),
+                ...(prev as any)[parent],
                 [field]: value
             }
         }));
     };
 
-    const handleArrayInputChange = (field: string, index: number, value: string) => {
-        setFormData(prev => ({
-            ...prev,
-            [field]: (prev[field as keyof CollegeFormData] as string[]).map((item: string, i: number) =>
-                i === index ? value : item
-            )
-        }));
+    // Validation for each step
+    const validateStep = (step: number): boolean => {
+        if (step === 1) {
+            // Basic Info validation
+            if (!formData.basicInfo.name?.trim()) {
+                alert('Please enter college name');
+                return false;
+            }
+            if (!formData.basicInfo.type?.trim()) {
+                alert('Please select ownership type');
+                return false;
+            }
+            return true;
+        } else if (step === 2) {
+            // Contact & Address validation
+            if (!formData.contact.phone?.trim()) {
+                alert('Please enter phone number');
+                return false;
+            }
+            if (!formData.contact.email?.trim()) {
+                alert('Please enter email');
+                return false;
+            }
+            if (!formData.location.state?.trim() || !formData.location.city?.trim()) {
+                alert('Please select both state and city');
+                return false;
+            }
+            return true;
+        } else if (step === 3) {
+            // Programs validation
+            if (formData.programs.length === 0) {
+                alert('Please add at least one program');
+                return false;
+            }
+            return true;
+        }
+        return true;
     };
 
-    const addArrayItem = (field: string) => {
-        setFormData(prev => ({
-            ...prev,
-            [field]: [...(prev[field as keyof CollegeFormData] as string[]), '']
-        }));
+    const handleNext = () => {
+        if (validateStep(currentStep)) {
+            setCurrentStep(prev => Math.min(prev + 1, 3));
+        }
     };
 
-    const removeArrayItem = (field: string, index: number) => {
-        setFormData(prev => ({
-            ...prev,
-            [field]: (prev[field as keyof CollegeFormData] as string[]).filter((_: string, i: number) => i !== index)
-        }));
+    const handlePrevious = () => {
+        setCurrentStep(prev => Math.max(prev - 1, 1));
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+
+        if (!validateStep(currentStep)) {
+            return;
+        }
+
         setIsSubmitting(true);
 
         try {
-            if (!formData.basicInfo.stream?.trim()) {
-                alert('Please select a stream.');
-                setIsSubmitting(false);
-                return;
-            }
-
             const ownershipRaw = formData.basicInfo.type?.trim();
-            if (!ownershipRaw) {
-                alert('Please select ownership (Private / Government / Semi-Government).');
-                setIsSubmitting(false);
-                return;
-            }
-
-            const locationParts = (formData.basicInfo.location || '').split(',');
-            const city = locationParts[0]?.trim() || '';
-            const state = locationParts[1]?.trim() || '';
-            if (!city || !state) {
-                alert('Please enter location in format: City, State');
-                setIsSubmitting(false);
-                return;
-            }
-
             const normalizedOwnership = ownershipRaw.toLowerCase().includes('semi')
                 ? 'Semi-Government'
                 : ownershipRaw.toLowerCase().includes('gov')
                     ? 'Government'
                     : 'Private';
 
-            // Validate coordinates if provided
-            if (formData.basicInfo.latitude && formData.basicInfo.longitude) {
-                const lat = parseFloat(formData.basicInfo.latitude);
-                const lng = parseFloat(formData.basicInfo.longitude);
-
-                if (isNaN(lat) || isNaN(lng)) {
-                    alert('Please enter valid numeric values for latitude and longitude.');
-                    setIsSubmitting(false);
-                    return;
-                }
-
-                if (lat < -90 || lat > 90) {
-                    alert('Latitude must be between -90 and 90 degrees.');
-                    setIsSubmitting(false);
-                    return;
-                }
-
-                if (lng < -180 || lng > 180) {
-                    alert('Longitude must be between -180 and 180 degrees.');
-                    setIsSubmitting(false);
-                    return;
-                }
-            }
-
-            // Transform form data to match College model
             const transformedData = {
-                // Basic Information
                 name: formData.basicInfo.name,
                 shortName: formData.basicInfo.shortName,
                 location: {
-                    city,
-                    state
+                    city: formData.location.city,
+                    state: formData.location.state
                 },
-                latitude: formData.basicInfo.latitude,
-                longitude: formData.basicInfo.longitude,
                 established: formData.basicInfo.established,
                 students: formData.basicInfo.students,
-                stream: formData.basicInfo.stream, // Use selected stream
+                stream: deriveStreamFromPrograms(formData.programs),
                 ownership: normalizedOwnership,
                 rating: parseFloat(formData.basicInfo.rating) || 0,
                 description: formData.basicInfo.description,
                 logo: formData.basicInfo.image,
                 heroBackground: formData.basicInfo.heroBackground,
-
-                // Contact Information
                 contact: formData.contact,
-
-                // Address Details
-                address: formData.address,
-
-                // Admission Details
-                admissionProcess: formData.admissionProcess.filter(item => item.trim() !== ''),
-                eligibility: formData.eligibility.filter(item => item.trim() !== ''),
-
-                // Facilities
-                facilities: formData.facilities.filter(item => item.trim() !== ''),
-
-                // Programs and Courses
+                fullAddress: formData.location.address,
+                mapLink: formData.location.mapLink,
                 programs: formData.programs,
                 specializations: formData.programs.map(p => p.name).filter(Boolean),
                 coursesOffered: formData.programs.length,
-                examsAccepted: [], // Can be added to form if needed
-
-                // Fees (calculate from programs)
-                fees: {
-                    min: formData.programs.length > 0
-                        ? Math.min(...formData.programs.map(p => parseFloat(p.fees) || 0).filter(f => f > 0))
-                        : 0,
-                    max: formData.programs.length > 0
-                        ? Math.max(...formData.programs.map(p => parseFloat(p.fees) || 0))
-                        : 0
-                },
-
-                // Placements (default values)
-                placements: {
-                    medianSalary: 0,
-                    rating: 0
-                },
-
-                // Quick Facts
-                quickFacts: formData.quickFacts,
-
-                // Languages
-                languages: formData.languages,
-
-                // Food Details
-                foodDetails: formData.foodDetails,
-
-                // Rankings
-                rankings: formData.rankings,
-
-                // Study Options
-                studyOptions: formData.studyOptions,
-
-                // Features
-                features: formData.features,
-
-                // Media Gallery - Clean up and format for backend
-                mediaGallery: formData.mediaGallery
-                    .filter((media: any) => media.src && media.src.trim() !== '') // Only include items with valid src
-                    .map((media: any) => ({
-                        type: media.type,
-                        src: media.src,
-                        alt: media.alt || '',
-                        thumbnail: media.thumbnail || '',
-                        isUploaded: media.isUploaded || false,
-                        filename: media.filename || '',
-                        category: media.category || 'gallery'
-                        // Remove temporary fields like _uploadMode and _filePreview
-                    })),
-
-                // Hostel Information
-                hostel: formData.hostel,
-
-                // Active status
-                isActive: true
             };
 
-            console.log('Transformed college data:', transformedData);
-
-            // Make API call to save college (admin protected route)
-            const result = await collegesAPI.create(transformedData);
-            console.log('College added successfully:', result.data);
-
-            // Show success message and redirect
-            alert('College added successfully! It will now appear on the listing page.');
-            // Redirect to the selected stream page
-            const streamPath = formData.basicInfo.stream.toLowerCase().replace(/ /g, '-');
-            navigate(`/filter/${streamPath}`);
-        } catch (error) {
-            console.error('Error adding college:', error);
-            const axiosErrorMessage = (error as any)?.response?.data?.error || (error as any)?.response?.data?.message;
-            alert(`Error adding college: ${axiosErrorMessage || (error instanceof Error ? error.message : 'Please try again.')}`);
+            const response = await collegesAPI.create(transformedData);
+            console.log('College created successfully:', response.data);
+            alert('College listing created successfully!');
+            navigate('/');
+        } catch (error: any) {
+            console.error('Error creating college:', error);
+            alert(error.response?.data?.message || 'Failed to create college listing. Please try again.');
         } finally {
             setIsSubmitting(false);
         }
     };
 
-    const sections = [
-        { id: 'basic', label: 'Basic Information', icon: FaUniversity },
-        { id: 'contact', label: 'Contact & Address', icon: FaPhone },
-        { id: 'admission', label: 'Admission Details', icon: FaGraduationCap },
-        { id: 'facilities', label: 'Facilities', icon: FaHospitalAlt },
-        { id: 'academics', label: 'Academics', icon: FaBook },
-        { id: 'media', label: 'Media & Gallery', icon: FaImage },
-        { id: 'hostel', label: 'Hostel', icon: FaDoorOpen },
-        { id: 'programs', label: 'Programs', icon: FaChalkboardTeacher },
+    const steps = [
+        { number: 1, title: 'Basic Information', icon: FaUniversity },
+        { number: 2, title: 'Contact & Address', icon: FaPhone },
+        { number: 3, title: 'Programs', icon: FaGraduationCap },
     ];
 
-    const renderSection = () => {
-        switch (activeSection) {
-            case 'basic':
-                return <BasicInfoForm formData={formData} handleInputChange={handleInputChange} />;
-            case 'contact':
-                return <ContactAddressForm formData={formData} handleNestedInputChange={handleNestedInputChange} />;
-            case 'admission':
-                return <AdmissionForm formData={formData} handleArrayInputChange={handleArrayInputChange} addArrayItem={addArrayItem} removeArrayItem={removeArrayItem} />;
-            case 'facilities':
-                return <FacilitiesForm formData={formData} handleArrayInputChange={handleArrayInputChange} handleNestedInputChange={handleNestedInputChange} addArrayItem={addArrayItem} removeArrayItem={removeArrayItem} />;
-            case 'academics':
-                return <AcademicsForm formData={formData} handleNestedInputChange={handleNestedInputChange} handleArrayInputChange={handleArrayInputChange} addArrayItem={addArrayItem} removeArrayItem={removeArrayItem} />;
-            case 'media':
-                return <MediaGalleryForm formData={formData} setFormData={setFormData} />;
-            case 'hostel':
-                return <HostelForm formData={formData} handleNestedInputChange={handleNestedInputChange} />;
-            case 'programs':
-                return <ProgramsForm formData={formData} setFormData={setFormData} />;
-            default:
-                return <BasicInfoForm formData={formData} handleInputChange={handleInputChange} />;
-        }
-    };
-
     return (
-        <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-orange-50">
-            {/* Header */}
-            <div className="bg-gradient-to-r from-[#0B3C5D] to-[#0F4D73] text-white py-8 shadow-lg">
-                <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <h1 className="text-3xl md:text-4xl font-extrabold mb-2 flex items-center gap-3">
-                                <FaUniversity className="w-10 h-10" />
-                                Add New College
-                            </h1>
-                            <p className="text-blue-100">Fill in the details to add a new college to the platform</p>
-                        </div>
-                        <button
-                            onClick={() => navigate('/')}
-                            className="px-6 py-3 bg-white text-[#0B3C5D] rounded-lg hover:bg-gray-100 transition-colors font-semibold"
-                        >
-                            ← Back to Home
-                        </button>
+        <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-orange-50 py-8">
+            <div className="max-w-5xl mx-auto px-4">
+                {/* Header */}
+                <div className="text-center mb-8">
+                    <h1 className="text-4xl font-bold text-[#0B3C5D] mb-2">Add New College</h1>
+                    <p className="text-gray-600">Complete the form step by step to list your college</p>
+                </div>
+
+                {/* Step Indicators */}
+                <div className="mb-8">
+                    <div className="flex items-center justify-between max-w-3xl mx-auto">
+                        {steps.map((step, index) => {
+                            const Icon = step.icon;
+                            const isActive = currentStep === step.number;
+                            const isCompleted = currentStep > step.number;
+
+                            return (
+                                <React.Fragment key={step.number}>
+                                    <div className="flex flex-col items-center flex-1">
+                                        <div
+                                            className={`w-16 h-16 rounded-full flex items-center justify-center mb-2 transition-all ${isCompleted
+                                                ? 'bg-green-500 text-white'
+                                                : isActive
+                                                    ? 'bg-[#F57C00] text-white ring-4 ring-orange-200'
+                                                    : 'bg-gray-200 text-gray-500'
+                                                }`}
+                                        >
+                                            {isCompleted ? (
+                                                <FaCheck className="w-6 h-6" />
+                                            ) : (
+                                                <Icon className="w-6 h-6" />
+                                            )}
+                                        </div>
+                                        <div className="text-center">
+                                            <p className={`text-sm font-semibold ${isActive ? 'text-[#F57C00]' : 'text-gray-600'}`}>
+                                                Step {step.number}
+                                            </p>
+                                            <p className={`text-xs ${isActive ? 'text-[#0B3C5D]' : 'text-gray-500'}`}>
+                                                {step.title}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    {index < steps.length - 1 && (
+                                        <div className={`flex-1 h-1 mx-4 mb-12 ${isCompleted ? 'bg-green-500' : 'bg-gray-200'}`} />
+                                    )}
+                                </React.Fragment>
+                            );
+                        })}
                     </div>
                 </div>
-            </div>
 
-            <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl py-8">
+                {/* Form */}
                 <form onSubmit={handleSubmit}>
-                    <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-                        {/* Sidebar Navigation */}
-                        <div className="lg:col-span-1">
-                            <div className="bg-white rounded-xl shadow-lg p-4 sticky top-4">
-                                <h3 className="text-lg font-bold text-[#0B3C5D] mb-4 pb-3 border-b-2 border-gray-200">
-                                    Form Sections
-                                </h3>
-                                <nav className="space-y-2">
-                                    {sections.map((section) => {
-                                        const Icon = section.icon;
-                                        return (
-                                            <button
-                                                key={section.id}
-                                                type="button"
-                                                onClick={() => setActiveSection(section.id)}
-                                                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all font-medium ${activeSection === section.id
-                                                    ? 'bg-gradient-to-r from-[#F57C00] to-[#E67300] text-white shadow-md'
-                                                    : 'text-gray-700 hover:bg-gray-100'
-                                                    }`}
-                                            >
-                                                <Icon className="w-5 h-5" />
-                                                <span className="text-sm">{section.label}</span>
-                                            </button>
-                                        );
-                                    })}
-                                </nav>
-                            </div>
+                    <div className="bg-white rounded-2xl shadow-xl p-8 mb-6">
+                        {currentStep === 1 && (
+                            <BasicInfoForm
+                                formData={formData}
+                                handleInputChange={handleInputChange}
+                            />
+                        )}
+
+                        {/* Step 2: Contact & Address */}
+                        {currentStep === 2 && (
+                            <ContactAddressForm
+                                formData={formData}
+                                handleNestedInputChange={handleNestedInputChange}
+                            />
+                        )}
+
+                        {/* Step 3: Programs */}
+                        {currentStep === 3 && (
+                            <ProgramsForm
+                                formData={formData}
+                                setFormData={setFormData}
+                            />
+                        )}
+
+                        {/* COMMENTED OUT - Future Steps (Step 4-8) */}
+                        {/* 
+                        {currentStep === 4 && (
+                            <AdmissionForm
+                                formData={formData}
+                                handleInputChange={handleInputChange}
+                            />
+                        )}
+
+                        {currentStep === 5 && (
+                            <FacilitiesForm
+                                formData={formData}
+                                handleInputChange={handleInputChange}
+                            />
+                        )}
+
+                        {currentStep === 6 && (
+                            <AcademicsForm
+                                formData={formData}
+                                handleInputChange={handleInputChange}
+                                handleNestedInputChange={handleNestedInputChange}
+                            />
+                        )}
+
+                        {currentStep === 7 && (
+                            <MediaGalleryForm
+                                formData={formData}
+                                setFormData={setFormData}
+                            />
+                        )}
+
+                        {currentStep === 8 && (
+                            <HostelForm
+                                formData={formData}
+                                handleNestedInputChange={handleNestedInputChange}
+                            />
+                        )}
+                        */}
+                    </div>
+
+                    {/* Navigation Buttons */}
+                    <div className="flex justify-between items-center bg-white rounded-2xl shadow-xl p-6">
+                        <button
+                            type="button"
+                            onClick={handlePrevious}
+                            disabled={currentStep === 1}
+                            className={`px-6 py-3 rounded-lg font-medium flex items-center gap-2 transition-all ${currentStep === 1
+                                ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                                : 'bg-gray-500 text-white hover:bg-gray-600'
+                                }`}
+                        >
+                            <FaArrowLeft className="w-4 h-4" />
+                            Previous
+                        </button>
+
+                        <div className="text-center">
+                            <p className="text-sm text-gray-600">
+                                Step {currentStep} of {steps.length}
+                            </p>
                         </div>
 
-                        {/* Main Content */}
-                        <div className="lg:col-span-3">
-                            <div className="bg-white rounded-xl shadow-lg p-6 md:p-8">
-                                {renderSection()}
-                            </div>
-
-                            {/* Submit Button */}
-                            <div className="mt-6 flex gap-4">
-                                <button
-                                    type="submit"
-                                    disabled={isSubmitting}
-                                    className="flex-1 px-8 py-4 bg-gradient-to-r from-[#F57C00] to-[#E67300] text-white rounded-lg hover:from-[#E67300] hover:to-[#D56200] transition-all font-bold text-lg shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
-                                >
-                                    {isSubmitting ? 'Submitting...' : 'Submit College'}
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => navigate('/')}
-                                    className="px-8 py-4 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors font-bold"
-                                >
-                                    Cancel
-                                </button>
-                            </div>
-                        </div>
+                        {currentStep < 3 ? (
+                            <button
+                                type="button"
+                                onClick={handleNext}
+                                className="px-6 py-3 bg-[#F57C00] text-white rounded-lg font-medium hover:bg-[#E67300] transition-all flex items-center gap-2"
+                            >
+                                Next
+                                <FaArrowRight className="w-4 h-4" />
+                            </button>
+                        ) : (
+                            <button
+                                type="submit"
+                                disabled={isSubmitting}
+                                className={`px-6 py-3 rounded-lg font-medium flex items-center gap-2 transition-all ${isSubmitting
+                                    ? 'bg-gray-400 cursor-not-allowed'
+                                    : 'bg-green-600 hover:bg-green-700'
+                                    } text-white`}
+                            >
+                                {isSubmitting ? (
+                                    <>
+                                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                                        Submitting...
+                                    </>
+                                ) : (
+                                    <>
+                                        <FaCheck className="w-4 h-4" />
+                                        Submit
+                                    </>
+                                )}
+                            </button>
+                        )}
                     </div>
                 </form>
             </div>

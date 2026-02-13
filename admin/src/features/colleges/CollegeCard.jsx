@@ -6,7 +6,7 @@ const CollegeCard = ({ college }) => {
     const navigate = useNavigate();
 
     const handleClick = () => {
-        navigate(`/admin/colleges/${college._id}/edit`);
+        navigate(`/admin/colleges/${college._id}`);
     };
 
     // Get first program or default values

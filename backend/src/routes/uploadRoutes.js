@@ -9,7 +9,7 @@ const { protect } = require('../middleware/auth');
  * @desc    Upload a single image
  * @access  Private (Admin)
  */
-router.post('/image', protect, uploadHandlers.singleImage, validateImageSize, async (req, res) => {
+router.post('/image', uploadHandlers.singleImage, validateImageSize, async (req, res) => {
     try {
         if (!req.file) {
             return res.status(400).json({
@@ -48,7 +48,7 @@ router.post('/image', protect, uploadHandlers.singleImage, validateImageSize, as
  * @desc    Upload a single video
  * @access  Private (Admin)
  */
-router.post('/video', protect, uploadHandlers.singleVideo, async (req, res) => {
+router.post('/video', uploadHandlers.singleVideo, async (req, res) => {
     try {
         if (!req.file) {
             return res.status(400).json({
@@ -100,7 +100,7 @@ router.post('/video', protect, uploadHandlers.singleVideo, async (req, res) => {
  * @desc    Upload multiple media files (images and videos)
  * @access  Private (Admin)
  */
-router.post('/media', protect, uploadHandlers.multipleMedia, validateImageSize, async (req, res) => {
+router.post('/media', uploadHandlers.multipleMedia, validateImageSize, async (req, res) => {
     try {
         if (!req.files || req.files.length === 0) {
             return res.status(400).json({

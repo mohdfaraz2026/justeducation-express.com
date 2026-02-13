@@ -7,6 +7,7 @@ import AdminLayout from './components/layout/AdminLayout';
 import Login from './features/auth/Login';
 import Dashboard from './features/dashboard/Dashboard';
 import StreamList from './features/streams/StreamList';
+import StreamEdit from './features/streams/StreamEdit';
 import CollegeList from './features/colleges/CollegeList';
 import CollegeForm from './features/colleges/CollegeForm';
 import FilterManagement from './features/filters/FilterManagement';
@@ -24,6 +25,7 @@ function App() {
                 <Route path="/admin" element={<AdminLayout />}>
                     <Route path="dashboard" element={<Dashboard />} />
                     <Route path="streams" element={<StreamList />} />
+                    <Route path="streams/:id" element={<StreamEdit />} />
                     <Route path="colleges" element={<CollegeList />} />
                     <Route path="colleges/:id" element={<CollegeForm />} />
                     <Route path="filters" element={<FilterManagement />} />

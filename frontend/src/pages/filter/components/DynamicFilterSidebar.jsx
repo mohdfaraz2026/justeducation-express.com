@@ -1,17 +1,19 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { FaChevronDown, FaChevronUp, FaTimes, FaFilter } from 'react-icons/fa';
 import RadioFilter from './filters/RadioFilter';
 import CheckboxFilter from './filters/CheckboxFilter';
 import TextFilter from './filters/TextFilter';
+import CourseFilter from './filters/CourseFilter';
 
 const DynamicFilterSidebar = ({ filters, onFilterChange, onClearFilters }) => {
     const [expandedSections, setExpandedSections] = useState({});
-    const [activeFilters, setActiveFilters] = useState([]);
+    const [rawFilters, setRawFilters] = useState([]);
     const [loading, setLoading] = useState(true);
 
+    // Fetch filters ONLY ONCE on mount (not on every filter change)
     useEffect(() => {
         fetchActiveFilters();
-    }, [filters]); // Re-fetch when filters change to update dependent options
+    }, []); // Empty dependency - fetch once only
 
     const fetchActiveFilters = async () => {
         try {
@@ -20,16 +22,11 @@ const DynamicFilterSidebar = ({ filters, onFilterChange, onClearFilters }) => {
             const data = await response.json();
 
             if (data.success) {
-                let filtersToShow = data.data;
-
-                // Apply dependent filtering logic
-                filtersToShow = applyDependentFiltering(filtersToShow);
-
-                setActiveFilters(filtersToShow);
+                setRawFilters(data.data);
 
                 // Auto-expand first 5 filters
                 const initialExpanded = {};
-                filtersToShow.slice(0, 5).forEach(filter => {
+                data.data.slice(0, 5).forEach(filter => {
                     initialExpanded[filter.filterId] = true;
                 });
                 setExpandedSections(initialExpanded);
@@ -41,33 +38,99 @@ const DynamicFilterSidebar = ({ filters, onFilterChange, onClearFilters }) => {
         }
     };
 
-    // Apply dependent filtering rules
-    const applyDependentFiltering = (allFilters) => {
-        let filteredFilters = [...allFilters];
+    // Apply dependent filtering INSTANTLY using useMemo (no refetch!)
+    const activeFilters = useMemo(() => {
+        let filteredFilters = [...rawFilters];
 
-        // Rule 1: Hide Stream filter if a stream is already selected
-        const selectedStream = filters.stream;
-        if (selectedStream) {
-            filteredFilters = filteredFilters.filter(f => f.filterId !== 'stream');
-        }
+        // Rule 1: ALWAYS hide Stream filter from sidebar
+        filteredFilters = filteredFilters.filter(f => f.filterId !== 'stream');
 
         // Rule 2: Filter Courses to show only courses from selected stream
+        const selectedStream = filters.stream;
         if (selectedStream) {
             filteredFilters = filteredFilters.map(filter => {
                 if (filter.filterId === 'courses') {
+                    const streamLower = selectedStream.toLowerCase();
                     return {
                         ...filter,
-                        options: filter.options.filter(opt =>
-                            opt.metadata?.streamName === selectedStream
-                        )
+                        options: filter.options.filter(opt => {
+                            const streamName = (opt.metadata?.streamName || '').toLowerCase();
+                            const streamId = (opt.metadata?.streamId || '').toLowerCase();
+                            return streamName === streamLower ||
+                                streamId === streamLower ||
+                                streamName.includes(streamLower) ||
+                                streamLower.includes(streamName);
+                        })
                     };
                 }
                 return filter;
             });
         }
 
+        // Rule 3: Filter Specialisations based on selected courses OR stream
+        const selectedCourses = filters.courses;
+        filteredFilters = filteredFilters.map(filter => {
+            if (filter.filterId === 'specialisation') {
+                let filteredOptions = filter.options;
+
+                // If courses are selected, show only specs from those courses
+                if (selectedCourses && selectedCourses.length > 0) {
+                    filteredOptions = filter.options.filter(opt => {
+                        const courseName = opt.metadata?.courseName || '';
+                        return selectedCourses.some(c =>
+                            c.toLowerCase() === courseName.toLowerCase() ||
+                            courseName.toLowerCase().includes(c.toLowerCase())
+                        );
+                    });
+                }
+                // Else if stream is selected, show specs from that stream
+                else if (selectedStream) {
+                    const streamLower = selectedStream.toLowerCase();
+                    filteredOptions = filter.options.filter(opt => {
+                        const streamName = (opt.metadata?.streamName || '').toLowerCase();
+                        const streamId = (opt.metadata?.streamId || '').toLowerCase();
+                        return streamName === streamLower ||
+                            streamId === streamLower ||
+                            streamName.includes(streamLower) ||
+                            streamLower.includes(streamName);
+                    });
+                }
+
+                return { ...filter, options: filteredOptions };
+            }
+            return filter;
+        });
+
         return filteredFilters;
-    };
+    }, [rawFilters, filters.stream, filters.courses]);
+
+    // DEBUG: Log filter state
+    useEffect(() => {
+        console.group('🔍 FILTER DEBUG');
+        console.log('1. Selected stream:', filters.stream);
+        console.log('2. Raw filters count:', rawFilters.length);
+
+        const courseFilter = rawFilters.find(f => f.filterId === 'courses');
+        if (courseFilter) {
+            console.log('3. Total course options:', courseFilter.options?.length);
+            console.log('4. Sample course metadata:', courseFilter.options?.[0]?.metadata);
+            console.log('5. All course options:', courseFilter.options?.map(opt => ({
+                value: opt.value,
+                streamId: opt.metadata?.streamId,
+                streamName: opt.metadata?.streamName
+            })));
+        }
+
+        const filteredCourseFilter = activeFilters.find(f => f.filterId === 'courses');
+        if (filteredCourseFilter) {
+            console.log('6. Filtered course options:', filteredCourseFilter.options?.length);
+            console.log('7. Filtered courses:', filteredCourseFilter.options?.map(opt => opt.value));
+        }
+
+        console.groupEnd();
+    }, [rawFilters, activeFilters, filters.stream]);
+
+
 
     const toggleSection = (filterId) => {
         setExpandedSections(prev => ({
@@ -105,6 +168,17 @@ const DynamicFilterSidebar = ({ filters, onFilterChange, onClearFilters }) => {
 
     const renderFilter = (filter) => {
         const currentValue = filters[filter.name] || filters[filter.filterId] || '';
+
+        // Use specialized CourseFilter for courses
+        if (filter.filterId === 'courses') {
+            return (
+                <CourseFilter
+                    filter={filter}
+                    selectedValues={Array.isArray(currentValue) ? currentValue : currentValue ? [currentValue] : []}
+                    onChange={(values) => handleFilterChange(filter.filterId, values.length > 0 ? values : null)}
+                />
+            );
+        }
 
         switch (filter.type) {
             case 'radio':

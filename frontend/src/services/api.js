@@ -30,10 +30,12 @@ api.interceptors.response.use(
     (response) => response,
     (error) => {
         if (error.response?.status === 401) {
-            // Unauthorized - clear token and redirect to login
-            localStorage.removeItem('adminToken');
-            localStorage.removeItem('adminUser');
-            window.location.href = '/admin/login';
+            // Don't redirect on 401 - listing page is public
+            // Only clear tokens if they exist
+            if (localStorage.getItem('adminToken')) {
+                localStorage.removeItem('adminToken');
+                localStorage.removeItem('adminUser');
+            }
         }
         return Promise.reject(error);
     }

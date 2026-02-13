@@ -6,12 +6,17 @@ const morgan = require('morgan');
 const connectDB = require('./src/config/database');
 const errorHandler = require('./src/middleware/errorHandler');
 
+// Increase max listeners to prevent EventEmitter warning
+require('events').EventEmitter.defaultMaxListeners = 20;
+
 // Import routes
 const streamRoutes = require('./src/routes/streamRoutes');
 const adminRoutes = require('./src/routes/adminRoutes');
 const collegeRoutes = require('./src/routes/collegeRoutes');
 const uploadRoutes = require('./src/routes/uploadRoutes');
-const filterRoutes = require('./src/routes/filterRoutes');
+const stateRoutes = require('./src/routes/stateRoutes');
+const cityRoutes = require('./src/routes/cityRoutes');
+const courseRoutes = require('./src/routes/courseRoutes');
 
 // Initialize express
 const app = express();
@@ -61,7 +66,9 @@ app.use('/api/streams', streamRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/colleges', collegeRoutes);
 app.use('/api/upload', uploadRoutes);
-app.use('/api/filters', filterRoutes);
+app.use('/api/states', stateRoutes);
+app.use('/api/cities', cityRoutes);
+app.use('/api/courses', courseRoutes);
 
 // Health check route
 app.get('/api/health', (req, res) => {

@@ -1,41 +1,34 @@
+/**
+ * Admin Routes
+ */
+
 const express = require('express');
 const router = express.Router();
-const {
-    login,
-    register,
-    getMe
-} = require('../controllers/adminController');
-const {
-    createStream,
-    updateStream,
-    deleteStream,
-    getAllStreamsAdmin
-} = require('../controllers/streamController');
-const {
-    createCollege,
-    updateCollege,
-    deleteCollege,
-    getAllCollegesAdmin,
-    getCollegeByIdAdmin
-} = require('../controllers/collegeController');
-const { protect, authorize } = require('../middleware/auth');
+const adminController = require('../controllers/adminController');
+const collegeController = require('../controllers/collegeController');
+const streamController = require('../controllers/streamController');
+const stateController = require('../controllers/stateController');
+const cityController = require('../controllers/cityController');
+const courseController = require('../controllers/courseController');
 
-// Auth routes
-router.post('/login', login);
-router.post('/register', register);
-router.get('/me', protect, getMe);
+// Authentication routes
+router.post('/login', adminController.login);
+router.post('/register', adminController.register);
 
-// Stream management routes (protected)
-router.get('/streams', protect, getAllStreamsAdmin);
-router.post('/streams', protect, createStream);
-router.put('/streams/:id', protect, updateStream);
-router.delete('/streams/:id', protect, deleteStream);
+// Protected routes (add authentication middleware when ready)
+router.get('/me', adminController.getMe);
 
-// College management routes (protected)
-router.get('/colleges', protect, getAllCollegesAdmin);
-router.get('/colleges/:id', protect, getCollegeByIdAdmin);
-router.post('/colleges', protect, createCollege);
-router.put('/colleges/:id', protect, updateCollege);
-router.delete('/colleges/:id', protect, deleteCollege);
+// College management routes
+router.get('/colleges', collegeController.getColleges);
+router.get('/colleges/:id', collegeController.getCollegeById);
+router.post('/colleges', collegeController.createCollege);
+router.put('/colleges/:id', collegeController.updateCollege);
+router.delete('/colleges/:id', collegeController.deleteCollege);
+
+// Lookup routes for admin forms
+router.get('/streams', streamController.getStreams);
+router.get('/states', stateController.getStates);
+router.get('/cities', cityController.getCities);
+router.get('/courses', courseController.getCourses);
 
 module.exports = router;

@@ -10,8 +10,8 @@ interface BasicInfoFormProps {
 const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ formData, handleInputChange }) => {
     const { uploadState, uploadImage, resetUpload, validateFile } = useMediaUpload();
     const [uploadingField, setUploadingField] = useState<string | null>(null);
-    const [logoMode, setLogoMode] = useState<'upload' | 'url'>('url');
-    const [heroMode, setHeroMode] = useState<'upload' | 'url'>('url');
+    const [logoMode, setLogoMode] = useState<'upload' | 'url'>('upload');
+    const [heroMode, setHeroMode] = useState<'upload' | 'url'>('upload');
 
     const generateGoogleMapsLink = (latitude: string, longitude: string) => {
         return `https://www.google.com/maps/dir/?api=1&destination=${latitude},${longitude}`;
@@ -81,54 +81,6 @@ const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ formData, handleInputChan
 
                 <div>
                     <label className="block text-sm font-medium text-[#0B3C5D] mb-2">
-                        Location *
-                    </label>
-                    <input
-                        type="text"
-                        value={formData.basicInfo.location}
-                        onChange={(e) => handleInputChange('basicInfo.location', e.target.value)}
-                        className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#F57C00] focus:border-transparent transition-all"
-                        placeholder="City, State"
-                        required
-                    />
-                </div>
-
-                <div>
-                    <label className="block text-sm font-medium text-[#0B3C5D] mb-2">
-                        Latitude
-                    </label>
-                    <input
-                        type="number"
-                        step="any"
-                        value={formData.basicInfo.latitude}
-                        onChange={(e) => handleInputChange('basicInfo.latitude', e.target.value)}
-                        className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#F57C00] focus:border-transparent transition-all"
-                        placeholder="28.7041"
-                        min="-90"
-                        max="90"
-                    />
-                    <p className="text-xs text-gray-500 mt-1">Between -90 and 90 degrees</p>
-                </div>
-
-                <div>
-                    <label className="block text-sm font-medium text-[#0B3C5D] mb-2">
-                        Longitude
-                    </label>
-                    <input
-                        type="number"
-                        step="any"
-                        value={formData.basicInfo.longitude}
-                        onChange={(e) => handleInputChange('basicInfo.longitude', e.target.value)}
-                        className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#F57C00] focus:border-transparent transition-all"
-                        placeholder="77.1025"
-                        min="-180"
-                        max="180"
-                    />
-                    <p className="text-xs text-gray-500 mt-1">Between -180 and 180 degrees</p>
-                </div>
-
-                <div>
-                    <label className="block text-sm font-medium text-[#0B3C5D] mb-2">
                         Established Year *
                     </label>
                     <input
@@ -168,40 +120,6 @@ const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ formData, handleInputChan
                         className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#F57C00] focus:border-transparent transition-all"
                         placeholder="4.5"
                     />
-                </div>
-
-                <div>
-                    <label className="block text-sm font-medium text-[#0B3C5D] mb-2">
-                        Stream *
-                    </label>
-                    <select
-                        value={formData.basicInfo.stream || ''}
-                        onChange={(e) => handleInputChange('basicInfo.stream', e.target.value)}
-                        className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#F57C00] focus:border-transparent transition-all"
-                        required
-                    >
-                        <option value="">Select Stream</option>
-                        <option value="engineering">Engineering</option>
-                        <option value="management">Management</option>
-                        <option value="medical">Medical</option>
-                        <option value="science">Science</option>
-                        <option value="law">Law</option>
-                        <option value="pharmacy">Pharmacy</option>
-                        <option value="computer-application">Computer Application</option>
-                        <option value="arts">Arts</option>
-                        <option value="architecture">Architecture</option>
-                        <option value="design">Design</option>
-                        <option value="commerce">Commerce</option>
-                        <option value="dental">Dental</option>
-                        <option value="agriculture">Agriculture</option>
-                        <option value="hotel-management">Hotel Management</option>
-                        <option value="mass-communication">Mass Communication</option>
-                        <option value="animation">Animation</option>
-                        <option value="aviation">Aviation</option>
-                        <option value="fashion-design">Fashion Design</option>
-                        <option value="nursing">Nursing</option>
-                        <option value="iti">ITI</option>
-                    </select>
                 </div>
 
                 <div>
@@ -248,8 +166,8 @@ const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ formData, handleInputChan
                         type="button"
                         onClick={() => setLogoMode('upload')}
                         className={`flex-1 px-4 py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 ${logoMode === 'upload'
-                                ? 'bg-[#F57C00] text-white'
-                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                            ? 'bg-[#F57C00] text-white'
+                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                             }`}
                     >
                         <FaUpload className="w-4 h-4" /> Upload Logo
@@ -258,8 +176,8 @@ const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ formData, handleInputChan
                         type="button"
                         onClick={() => setLogoMode('url')}
                         className={`flex-1 px-4 py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 ${logoMode === 'url'
-                                ? 'bg-[#F57C00] text-white'
-                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                            ? 'bg-[#F57C00] text-white'
+                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                             }`}
                     >
                         <FaLink className="w-4 h-4" /> Use URL
@@ -333,8 +251,8 @@ const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ formData, handleInputChan
                         type="button"
                         onClick={() => setHeroMode('upload')}
                         className={`flex-1 px-4 py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 ${heroMode === 'upload'
-                                ? 'bg-[#F57C00] text-white'
-                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                            ? 'bg-[#F57C00] text-white'
+                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                             }`}
                     >
                         <FaUpload className="w-4 h-4" /> Upload Image
@@ -343,8 +261,8 @@ const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ formData, handleInputChan
                         type="button"
                         onClick={() => setHeroMode('url')}
                         className={`flex-1 px-4 py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 ${heroMode === 'url'
-                                ? 'bg-[#F57C00] text-white'
-                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                            ? 'bg-[#F57C00] text-white'
+                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                             }`}
                     >
                         <FaLink className="w-4 h-4" /> Use URL

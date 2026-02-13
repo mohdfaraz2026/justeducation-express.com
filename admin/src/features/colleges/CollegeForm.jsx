@@ -177,7 +177,8 @@ const EditCollege = () => {
             if (window.confirm('You have unsaved changes. Are you sure you want to leave?')) {
                 navigate('/admin/colleges');
             }
-        } else {
+        }
+         else {
             navigate('/admin/colleges');
         }
     };
@@ -340,26 +341,6 @@ const EditCollege = () => {
                                 />
                             </div>
 
-                            <div>
-                                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                                    Stream <span className="text-red-500">*</span>
-                                </label>
-                                <select
-                                    name="stream"
-                                    value={formData.stream}
-                                    onChange={handleChange}
-                                    required
-                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#F57C00]"
-                                >
-                                    <option value="">Select Stream</option>
-                                    {streams.map(stream => (
-                                        <option key={stream._id} value={stream.id}>
-                                            {stream.name}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-
                             <div className="md:col-span-2">
                                 <WysiwygEditor
                                     label="Description"
@@ -371,14 +352,145 @@ const EditCollege = () => {
                         </div>
                     </div>
 
-                    {/* Location */}
+
+
+                    {/* Course Categories & Programs (Unified Section) */}
+                    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                        <div className="flex items-center gap-2 mb-4">
+                            <GraduationCap className="w-5 h-5 text-[#F57C00]" />
+                            <h2 className="text-xl font-bold text-gray-900">Course Categories & Programs</h2>
+                        </div>
+
+                        <div className="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                            <p className="text-sm text-blue-800">
+                                <strong>How it works:</strong> First, add a course category (e.g., BTech, MSc, MBA).
+                                Then add specific courses under each category with their individual fees, placement ratings, and other details.
+                            </p>
+                        </div>
+
+                        <CourseManager
+                            programs={formData.programs || []}
+                            onChange={handleChange}
+                        />
+                    </div>
+
+                    {/* Hostel & Accommodation */}
                     <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
                         <div className="flex items-center gap-2 mb-6">
-                            <MapPin className="w-5 h-5 text-[#F57C00]" />
-                            <h2 className="text-xl font-bold text-gray-900">Location</h2>
+                            <Home className="w-5 h-5 text-[#F57C00]" />
+                            <h2 className="text-xl font-bold text-gray-900">Hostel & Accommodation</h2>
+                        </div>
+
+                        <HostelManager
+                            hostels={formData.hostel || []}
+                            onChange={handleChange}
+                        />
+                    </div>
+
+                    {/* Media */}
+                    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                        <div className="flex items-center gap-2 mb-6">
+                            <ImageIcon className="w-5 h-5 text-[#F57C00]" />
+                            <h2 className="text-xl font-bold text-gray-900">Media</h2>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-6">
+                            <div>
+                                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                    College Logo
+                                </label>
+                                <input
+                                    type="url"
+                                    name="logo"
+                                    value={formData.logo || ''}
+                                    onChange={handleChange}
+                                    placeholder="Upload Logo"
+                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#F57C00]"
+                                />
+                                {formData.logo && (
+                                    <img
+                                        src={formData.logo}
+                                        alt="Logo preview"
+                                        className="mt-2 h-16 object-contain border border-gray-200 rounded p-2"
+                                        onError={(e) => e.target.style.display = 'none'}
+                                    />
+                                )}
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                    Hero Background Image
+                                </label>
+                                <input
+                                    type="url"
+                                    name="heroBackground"
+                                    value={formData.heroBackground || ''}
+                                    onChange={handleChange}
+                                    placeholder="Upload Hero Image"
+                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#F57C00]"
+                                />
+                                {formData.heroBackground && (
+                                    <img
+                                        src={formData.heroBackground}
+                                        alt="Hero preview"
+                                        className="mt-2 h-32 w-full object-cover border border-gray-200 rounded"
+                                        onError={(e) => e.target.style.display = 'none'}
+                                    />
+                                )}
+                            </div>
+                        </div>
+                    </div >
+
+                    {/* Contact & Address */}
+                    < div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6" >
+                        <div className="flex items-center gap-2 mb-6">
+                            <Info className="w-5 h-5 text-[#F57C00]" />
+                            <h2 className="text-xl font-bold text-gray-900">Contact & Address</h2>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                    Phone
+                                </label>
+                                <input
+                                    type="tel"
+                                    name="contact.phone"
+                                    value={formData.contact?.phone || ''}
+                                    onChange={handleChange}
+                                    placeholder="+91 1234567890"
+                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#F57C00]"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                    Email
+                                </label>
+                                <input
+                                    type="email"
+                                    name="contact.email"
+                                    value={formData.contact?.email || ''}
+                                    onChange={handleChange}
+                                    placeholder="info@college.edu"
+                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#F57C00]"
+                                />
+                            </div>
+
+                            <div className="md:col-span-2">
+                                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                    Website
+                                </label>
+                                <input
+                                    type="url"
+                                    name="contact.website"
+                                    value={formData.contact?.website || ''}
+                                    onChange={handleChange}
+                                    placeholder="https://www.college.edu"
+                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#F57C00]"
+                                />
+                            </div>
+
                             <div>
                                 <label className="block text-sm font-semibold text-gray-700 mb-2">
                                     State <span className="text-red-500">*</span>
@@ -432,7 +544,7 @@ const EditCollege = () => {
                                     value={formData.location?.address || ''}
                                     onChange={handleChange}
                                     rows="2"
-                                    placeholder="e.g., NH-1, GT Road, Phagwara, Punjab - 144401"
+                                    placeholder="e.g., Jalandhar, Punjab"
                                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#F57C00]"
                                 />
                                 <p className="text-xs text-gray-500 mt-1">This address will be displayed on the college details page</p>
@@ -450,149 +562,9 @@ const EditCollege = () => {
                                     placeholder="Paste Google Maps link here (e.g., https://maps.google.com/...)"
                                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#F57C00]"
                                 />
-                                <p className="text-xs text-gray-500 mt-1">Users can click "Get Direction" to open this location in Google Maps</p>
                             </div>
                         </div>
                     </div>
-
-                    {/* Course Categories & Programs (Unified Section) */}
-                    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-                        <div className="flex items-center gap-2 mb-4">
-                            <GraduationCap className="w-5 h-5 text-[#F57C00]" />
-                            <h2 className="text-xl font-bold text-gray-900">Course Categories & Programs</h2>
-                        </div>
-
-                        <div className="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                            <p className="text-sm text-blue-800">
-                                <strong>How it works:</strong> First, add a course category (e.g., BTech, MSc, MBA).
-                                Then add specific courses under each category with their individual fees, placement ratings, and other details.
-                            </p>
-                        </div>
-
-                        <CourseManager
-                            programs={formData.programs || []}
-                            onChange={handleChange}
-                        />
-                    </div>
-
-                    {/* Hostel & Accommodation */}
-                    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-                        <div className="flex items-center gap-2 mb-6">
-                            <Home className="w-5 h-5 text-[#F57C00]" />
-                            <h2 className="text-xl font-bold text-gray-900">Hostel & Accommodation</h2>
-                        </div>
-
-                        <HostelManager
-                            hostels={formData.hostel || []}
-                            onChange={handleChange}
-                        />
-                    </div>
-
-                    {/* Media */}
-                    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-                        <div className="flex items-center gap-2 mb-6">
-                            <ImageIcon className="w-5 h-5 text-[#F57C00]" />
-                            <h2 className="text-xl font-bold text-gray-900">Media</h2>
-                        </div>
-
-                        <div className="grid grid-cols-1 gap-6">
-                            <div>
-                                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                                    Logo URL
-                                </label>
-                                <input
-                                    type="url"
-                                    name="logo"
-                                    value={formData.logo || ''}
-                                    onChange={handleChange}
-                                    placeholder="https://example.com/logo.png"
-                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#F57C00]"
-                                />
-                                {formData.logo && (
-                                    <img
-                                        src={formData.logo}
-                                        alt="Logo preview"
-                                        className="mt-2 h-16 object-contain border border-gray-200 rounded p-2"
-                                        onError={(e) => e.target.style.display = 'none'}
-                                    />
-                                )}
-                            </div>
-
-                            <div>
-                                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                                    Hero Background URL
-                                </label>
-                                <input
-                                    type="url"
-                                    name="heroBackground"
-                                    value={formData.heroBackground || ''}
-                                    onChange={handleChange}
-                                    placeholder="https://example.com/hero.jpg"
-                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#F57C00]"
-                                />
-                                {formData.heroBackground && (
-                                    <img
-                                        src={formData.heroBackground}
-                                        alt="Hero preview"
-                                        className="mt-2 h-32 w-full object-cover border border-gray-200 rounded"
-                                        onError={(e) => e.target.style.display = 'none'}
-                                    />
-                                )}
-                            </div>
-                        </div>
-                    </div >
-
-                    {/* Contact Information */}
-                    < div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6" >
-                        <div className="flex items-center gap-2 mb-6">
-                            <Info className="w-5 h-5 text-[#F57C00]" />
-                            <h2 className="text-xl font-bold text-gray-900">Contact Information</h2>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div>
-                                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                                    Phone
-                                </label>
-                                <input
-                                    type="tel"
-                                    name="contact.phone"
-                                    value={formData.contact?.phone || ''}
-                                    onChange={handleChange}
-                                    placeholder="+91 1234567890"
-                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#F57C00]"
-                                />
-                            </div>
-
-                            <div>
-                                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                                    Email
-                                </label>
-                                <input
-                                    type="email"
-                                    name="contact.email"
-                                    value={formData.contact?.email || ''}
-                                    onChange={handleChange}
-                                    placeholder="info@college.edu"
-                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#F57C00]"
-                                />
-                            </div>
-
-                            <div className="md:col-span-2">
-                                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                                    Website
-                                </label>
-                                <input
-                                    type="url"
-                                    name="contact.website"
-                                    value={formData.contact?.website || ''}
-                                    onChange={handleChange}
-                                    placeholder="https://www.college.edu"
-                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#F57C00]"
-                                />
-                            </div>
-                        </div>
-                    </div >
 
                     {/* Bottom Action Buttons */}
                     < div className="flex justify-end gap-3 pt-6 border-t border-gray-200" >

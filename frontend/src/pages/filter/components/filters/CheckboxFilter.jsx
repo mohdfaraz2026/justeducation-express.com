@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FaSearch } from 'react-icons/fa';
+import { FaSearch, FaCheckSquare, FaTimes } from 'react-icons/fa';
 
 const CheckboxFilter = ({ filter, selectedValues = [], onChange }) => {
     const [searchQuery, setSearchQuery] = useState('');
@@ -19,8 +19,18 @@ const CheckboxFilter = ({ filter, selectedValues = [], onChange }) => {
         option.label.toLowerCase().includes(searchQuery.toLowerCase())
     );
 
-    // Show search if configured in filter settings
-    const showSearch = filter.showSearch === true;
+    // Show search if configured in filter settings OR if there are many options
+    const showSearch = filter.showSearch === true || filter.options.length > 10;
+
+    // Select/Clear all handlers
+    const handleSelectAll = () => {
+        const allValues = filteredOptions.map(opt => opt.value);
+        onChange(allValues);
+    };
+
+    const handleClearAll = () => {
+        onChange([]);
+    };
 
     return (
         <div className="space-y-2">
@@ -38,8 +48,10 @@ const CheckboxFilter = ({ filter, selectedValues = [], onChange }) => {
                 </div>
             )}
 
+
+
             {/* Checkbox Options */}
-            <div className="space-y-1 max-h-64 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent">
+            <div className="space-y-1 max-h-96 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent">
                 {filteredOptions.length > 0 ? (
                     filteredOptions.map((option, index) => {
                         const isSelected = selectedValues.includes(option.value);
@@ -58,9 +70,15 @@ const CheckboxFilter = ({ filter, selectedValues = [], onChange }) => {
                                     onChange={() => handleToggle(option.value)}
                                     className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:ring-2"
                                 />
-                                <span className={`text-sm ${isSelected ? 'text-blue-700 font-medium' : 'text-gray-700'}`}>
+                                <span className={`text-sm flex-1 ${isSelected ? 'text-blue-700 font-medium' : 'text-gray-700'}`}>
                                     {option.label}
                                 </span>
+                                {/* Show count badge if available */}
+                                {option.metadata?.count !== undefined && option.metadata.count > 0 && (
+                                    <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">
+                                        {option.metadata.count}
+                                    </span>
+                                )}
                             </label>
                         );
                     })
@@ -73,8 +91,16 @@ const CheckboxFilter = ({ filter, selectedValues = [], onChange }) => {
 
             {/* Selected count */}
             {selectedValues.length > 0 && (
-                <div className="text-xs text-blue-600 font-medium pt-2 border-t border-gray-100">
-                    {selectedValues.length} selected
+                <div className="flex items-center justify-between text-xs pt-2 border-t border-gray-100">
+                    <span className="text-blue-600 font-medium">
+                        {selectedValues.length} selected
+                    </span>
+                    <button
+                        onClick={handleClearAll}
+                        className="text-red-600 hover:text-red-700 font-medium"
+                    >
+                        Clear
+                    </button>
                 </div>
             )}
         </div>

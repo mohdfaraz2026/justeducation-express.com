@@ -3,7 +3,6 @@ export const educationHubs = {
     coreHubs: {
         title: "Core Hubs",
         subtitle: "Foundational Education",
-        icon: "🏛️",
         color: "from-blue-500 to-blue-600",
         items: [
             {

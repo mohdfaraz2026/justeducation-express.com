@@ -2,13 +2,9 @@
 export interface BasicInfo {
     name: string;
     shortName: string;
-    location: string;
-    latitude: string;
-    longitude: string;
     established: string;
     students: string;
     rating: string;
-    stream: string;
     type: string;
     description: string;
     image: string;
@@ -22,14 +18,12 @@ export interface ContactInfo {
     website: string;
 }
 
-// Address information interface
-export interface AddressInfo {
-    collegeAddress: string;
-    officeAddress: string;
-    officePhone: string;
-    officeFax: string;
-    officeEmail: string;
-    officeWebsite: string;
+// Location information interface
+export interface LocationInfo {
+    state: string;
+    city: string;
+    address: string;
+    mapLink: string;
 }
 
 // Quick facts interface
@@ -58,11 +52,18 @@ export interface HostelInfo {
 
 // Program interface
 export interface Program {
+    streamId?: string;
+    courseId?: string;
+    specialisationId?: string;
     name: string;
+    duration?: string;
+    mode?: string;
     views: string;
     interest: string;
     fees: string;
+    seats?: string;
     eligibility: string;
+    examsAccepted?: string;
     applicationDate: string;
 }
 
@@ -105,7 +106,7 @@ export interface FoodDetails {
 export interface CollegeFormData {
     basicInfo: BasicInfo;
     contact: ContactInfo;
-    address: AddressInfo;
+    location: LocationInfo;
     admissionProcess: string[];
     eligibility: string[];
     facilities: string[];

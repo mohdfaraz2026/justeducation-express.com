@@ -1,12 +1,17 @@
 const mongoose = require('mongoose');
+const dns = require('dns');
 require('dotenv').config();
+
+// Fix for Node.js 17+ DNS resolution issues
+dns.setServers(['8.8.8.8', '8.8.4.4']);
+
 const FilterConfig = require('../models/FilterConfig');
 const FilterOption = require('../models/FilterOption');
 const Stream = require('../models/Stream');
 
 const seedStreamAndCourseFilters = async () => {
     try {
-        await mongoose.connect(process.env.MONGODB_URI);
+        await mongoose.connect(process.env.MONGODB_URI, { family: 4 });
         console.log('MongoDB Connected');
 
         // Fetch all streams from database
@@ -105,17 +110,81 @@ const seedStreamAndCourseFilters = async () => {
             console.log('⚠️  No courses found in streams\n');
         }
 
+        // ========== SPECIALISATION FILTER ==========
+
+        // Delete existing Specialisation filter
+        await FilterConfig.deleteOne({ filterId: 'specialisation' });
+        await FilterOption.deleteMany({ filterId: 'specialisation' });
+
+        // Create Specialisation filter configuration
+        await FilterConfig.create({
+            filterId: 'specialisation',
+            name: 'Specialisation',
+            displayName: 'Specialisation',
+            type: 'checkbox',
+            collegeField: 'specialisation',
+            order: 5, // After Courses
+            isActive: true,
+            showSearch: true,
+            queryOperator: '$in'
+        });
+
+        console.log('✅ Created Specialisation filter configuration');
+
+        // Extract all specialisations from courses
+        const allSpecialisations = [];
+        let specOrder = 0;
+
+        streams.forEach(stream => {
+            if (stream.subStreams && stream.subStreams.length > 0) {
+                stream.subStreams.forEach(course => {
+                    if (course.specialisations && course.specialisations.length > 0) {
+                        course.specialisations.forEach(spec => {
+                            allSpecialisations.push({
+                                filterId: 'specialisation',
+                                value: spec.name,
+                                label: `${spec.name} (${course.name})`, // e.g., "Computer Science (B.Tech)"
+                                order: specOrder++,
+                                isActive: true,
+                                metadata: {
+                                    streamName: stream.name,
+                                    streamId: stream.id,
+                                    courseName: course.name,
+                                    courseCode: course.code || '',
+                                    specCode: spec.code || '',
+                                    slug: spec.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+                                }
+                            });
+                        });
+                    }
+                });
+            }
+        });
+
+        if (allSpecialisations.length > 0) {
+            await FilterOption.insertMany(allSpecialisations);
+            console.log(`✅ Created ${allSpecialisations.length} specialisation options\n`);
+        } else {
+            console.log('⚠️  No specialisations found in courses (this is normal if not added yet)\n');
+        }
+
         // ========== SUMMARY ==========
-        console.log('🎉 Stream and Courses filters seeded successfully!\n');
+        console.log('🎉 Stream, Courses, and Specialisation filters seeded successfully!\n');
         console.log('Summary:');
         console.log(`- Stream Filter: ${streamOptions.length} options`);
-        console.log(`- Courses Filter: ${allCourses.length} options (with search enabled)`);
+        console.log(`- Courses Filter: ${allCourses.length} options`);
+        console.log(`- Specialisation Filter: ${allSpecialisations.length} options`);
         console.log('\nSample Stream Options:');
         streamOptions.slice(0, 5).forEach(opt => console.log(`  - ${opt.label} (slug: ${opt.metadata.slug})`));
 
         if (allCourses.length > 0) {
             console.log('\nSample Course Options:');
             allCourses.slice(0, 5).forEach(opt => console.log(`  - ${opt.label} (slug: ${opt.metadata.slug})`));
+        }
+
+        if (allSpecialisations.length > 0) {
+            console.log('\nSample Specialisation Options:');
+            allSpecialisations.slice(0, 5).forEach(opt => console.log(`  - ${opt.label}`));
         }
 
         console.log('\n✅ Ready for SEO-friendly URLs!');

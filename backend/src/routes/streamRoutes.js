@@ -1,31 +1,18 @@
+/**
+ * Stream Routes
+ */
+
 const express = require('express');
 const router = express.Router();
-const {
-    getAllStreams,
-    getStreamById,
-    getAllStreamsAdmin,
-    createStream,
-    updateStream,
-    deleteStream,
-    addSubStream,
-    updateSubStream,
-    deleteSubStream
-} = require('../controllers/streamController');
-const { protect } = require('../middleware/auth');
+const streamController = require('../controllers/streamController');
 
-// Public routes
-router.get('/', getAllStreams);
-router.get('/:id', getStreamById);
+// GET /api/streams - Get all streams
+router.get('/', streamController.getStreams);
 
-// Admin routes
-router.get('/admin/all', protect, getAllStreamsAdmin);
-router.post('/admin/create', protect, createStream);
-router.put('/admin/:id', protect, updateStream);
-router.delete('/admin/:id', protect, deleteStream);
+// GET /api/streams/:slug - Get single stream by slug
+router.get('/:slug', streamController.getStreamBySlug);
 
-// Sub-stream management routes
-router.post('/admin/:id/substreams', protect, addSubStream);
-router.put('/admin/:id/substreams/:subStreamId', protect, updateSubStream);
-router.delete('/admin/:id/substreams/:subStreamId', protect, deleteSubStream);
+// GET /api/streams/:slug/courses - Get courses for a stream
+router.get('/:slug/courses', streamController.getStreamCourses);
 
 module.exports = router;
